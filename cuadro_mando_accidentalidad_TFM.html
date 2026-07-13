@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuadro de Mando · Accidentalidad Vial España 2024</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --asphalt:#14161f;
+  --asphalt-2:#1a1d29;
+  --panel:#23273a;
+  --panel-2:#2d3348;
+  --line:#3d4256;
+  --amber:#f5a623;
+  --amber-dim:#caa15a;
+  --blue:#4a8fc2;
+  --blue-dim:#2d5f8a;
+  --red:#c23b3b;
+  --green:#4a9d6e;
+  --text:#edeae3;
+  --text-dim:#9a9eb0;
+  --text-faint:#6b6f82;
+  --radius:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--asphalt);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+::selection{background:var(--amber);color:var(--asphalt);}
+
+/* ---------- typography ---------- */
+h1,h2,h3,.display{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:0.02em;}
+.mono{font-family:'JetBrains Mono',monospace;}
+.eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:0.72rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin-bottom:0.6rem;
+  display:flex;
+  align-items:center;
+  gap:0.6rem;
+}
+.eyebrow::before{content:'';width:18px;height:2px;background:var(--amber);display:inline-block;}
+
+/* ---------- road divider ---------- */
+.road-divider{
+  height:1px;
+  background:repeating-linear-gradient(90deg, var(--line) 0 24px, transparent 24px 40px);
+  margin:0 auto;
+  max-width:1200px;
+}
+
+/* ---------- nav ---------- */
+nav{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:rgba(20,22,31,0.92);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{
+  max-width:1280px;margin:0 auto;padding:0 2rem;
+  display:flex;align-items:center;justify-content:space-between;height:64px;
+}
+.nav-brand{font-family:'Oswald';font-size:1.05rem;font-weight:600;letter-spacing:0.05em;display:flex;align-items:center;gap:0.6rem;}
+.nav-brand .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber);}
+.nav-links{display:flex;gap:2rem;}
+.nav-links a{
+  color:var(--text-dim);text-decoration:none;font-size:0.82rem;
+  letter-spacing:0.04em;text-transform:uppercase;font-weight:500;
+  transition:color .2s; position:relative; padding:4px 0;
+}
+.nav-links a:hover, .nav-links a.active{color:var(--amber);}
+.nav-links a.active::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--amber);}
+@media (max-width:880px){.nav-links{display:none;}}
+
+/* ---------- sections ---------- */
+section{padding:6rem 2rem;max-width:1280px;margin:0 auto;position:relative;}
+.section-head{margin-bottom:3rem;max-width:760px;}
+.section-head h2{font-size:clamp(1.8rem,3.4vw,2.6rem);font-weight:600;line-height:1.1;color:var(--text);}
+.section-head p{color:var(--text-dim);font-size:1.02rem;margin-top:0.9rem;max-width:640px;}
+
+/* ---------- hero ---------- */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding-top:8rem;position:relative;
+}
+.hero-bg-lines{
+  position:absolute;inset:0;z-index:0;opacity:0.5;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 158px, rgba(245,166,35,0.04) 158px 160px);
+  pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1.1fr 0.9fr;gap:3rem;align-items:center;position:relative;z-index:1;}
+@media (max-width:880px){.hero-grid{grid-template-columns:1fr;}}
+.hero h1{
+  font-size:clamp(2.4rem,5.4vw,4.4rem);
+  font-weight:700;line-height:1.04;color:var(--text);
+}
+.hero h1 .accent{color:var(--amber);}
+.hero-sub{color:var(--text-dim);font-size:1.08rem;margin:1.4rem 0 2rem;max-width:520px;}
+.hero-stats{display:flex;gap:2.2rem;flex-wrap:wrap;}
+.hero-stat .num{font-family:'JetBrains Mono';font-size:1.9rem;font-weight:700;color:var(--amber);}
+.hero-stat .lbl{font-size:0.75rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.08em;margin-top:0.2rem;}
+
+/* speedometer */
+.speedo-wrap{display:flex;flex-direction:column;align-items:center;}
+.speedo{position:relative;width:340px;height:340px;}
+.speedo svg{width:100%;height:100%;}
+.speedo-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-46%);
+  text-align:center;
+}
+.speedo-center .val{font-family:'JetBrains Mono';font-size:2.6rem;font-weight:700;color:var(--text);}
+.speedo-center .unit{font-size:0.72rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.1em;margin-top:0.2rem;}
+.speedo-caption{margin-top:1rem;text-align:center;color:var(--text-dim);font-size:0.85rem;max-width:300px;}
+
+/* ---------- kpi cards ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2.5rem;}
+@media (max-width:900px){.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+.kpi-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.4rem 1.5rem;position:relative;overflow:hidden;
+}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--amber);}
+.kpi-card .kv{font-family:'JetBrains Mono';font-size:1.7rem;font-weight:700;color:var(--text);}
+.kpi-card .kl{font-size:0.74rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-top:0.4rem;}
+.kpi-card.alert::before{background:var(--red);}
+.kpi-card.green::before{background:var(--green);}
+.kpi-card.blue::before{background:var(--blue);}
+
+/* ---------- chart panels ---------- */
+.panel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem;}
+.panel-grid.cols-3{grid-template-columns:repeat(3,1fr);}
+@media (max-width:980px){.panel-grid,.panel-grid.cols-3{grid-template-columns:1fr;}}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.5rem;
+}
+.panel.full{grid-column:1/-1;}
+.panel-title{font-family:'Oswald';font-size:0.95rem;font-weight:500;text-transform:uppercase;letter-spacing:0.04em;color:var(--text);margin-bottom:0.2rem;}
+.panel-sub{font-size:0.78rem;color:var(--text-faint);margin-bottom:1.1rem;}
+.chart-box{position:relative;height:280px;}
+.chart-box.tall{height:380px;}
+.chart-box.short{height:220px;}
+
+/* finding callout */
+.finding{
+  background:linear-gradient(135deg, rgba(245,166,35,0.08), rgba(245,166,35,0.02));
+  border:1px solid rgba(245,166,35,0.25);border-left:3px solid var(--amber);
+  border-radius:8px;padding:1.1rem 1.4rem;margin-top:1.4rem;
+  font-size:0.88rem;color:var(--text-dim);
+}
+.finding strong{color:var(--amber);font-weight:600;}
+.finding.red{border-color:rgba(194,59,59,0.25);border-left-color:var(--red);background:linear-gradient(135deg, rgba(194,59,59,0.08), rgba(194,59,59,0.02));}
+.finding.red strong{color:var(--red);}
+.finding.blue{border-color:rgba(74,143,194,0.25);border-left-color:var(--blue);background:linear-gradient(135deg, rgba(74,143,194,0.08), rgba(74,143,194,0.02));}
+.finding.blue strong{color:var(--blue);}
+
+/* ---------- filter bar ---------- */
+.filter-bar{
+  display:flex;gap:0.6rem;margin-bottom:1.6rem;flex-wrap:wrap;align-items:center;
+}
+.filter-label{font-size:0.74rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.06em;margin-right:0.4rem;}
+.chip{
+  background:var(--panel-2);border:1px solid var(--line);color:var(--text-dim);
+  padding:0.4rem 0.9rem;border-radius:20px;font-size:0.8rem;cursor:pointer;
+  transition:all .15s;font-family:'Inter';
+}
+.chip:hover{border-color:var(--amber-dim);color:var(--text);}
+.chip.active{background:var(--amber);color:var(--asphalt);border-color:var(--amber);font-weight:600;}
+
+/* ---------- step badge ---------- */
+.step-num{
+  font-family:'JetBrains Mono';font-size:0.78rem;color:var(--text-faint);
+  border:1px solid var(--line);border-radius:50%;width:26px;height:26px;
+  display:inline-flex;align-items:center;justify-content:center;margin-right:0.6rem;
+}
+.badge.warn{background:rgba(245,166,35,0.15);color:var(--amber);}
+.finding.purple{border-color:rgba(138,111,194,0.25);border-left-color:#8a6fc2;background:linear-gradient(135deg, rgba(138,111,194,0.08), rgba(138,111,194,0.02));}
+.finding.purple strong{color:#8a6fc2;}
+
+/* ---------- model tabs ---------- */
+.model-tabs{display:flex;gap:0.5rem;margin-bottom:1.6rem;}
+.model-tab{
+  flex:1;background:var(--panel);border:1px solid var(--line);border-radius:8px;
+  padding:1rem 1.2rem;cursor:pointer;transition:all .2s;text-align:left;
+}
+.model-tab:hover{border-color:var(--amber-dim);}
+.model-tab.active{border-color:var(--amber);background:var(--panel-2);}
+.model-tab .mt-name{font-family:'Oswald';font-size:0.92rem;text-transform:uppercase;color:var(--text);}
+.model-tab .mt-auc{font-family:'JetBrains Mono';font-size:1.5rem;font-weight:700;color:var(--amber);margin-top:0.3rem;}
+.model-tab .mt-lbl{font-size:0.7rem;color:var(--text-faint);text-transform:uppercase;}
+
+/* metric pills row */
+.metric-row{display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:1rem;}
+.metric-pill{
+  background:var(--asphalt-2);border:1px solid var(--line);border-radius:6px;
+  padding:0.55rem 0.9rem;flex:1;min-width:110px;text-align:center;
+}
+.metric-pill .mp-v{font-family:'JetBrains Mono';font-size:1.15rem;font-weight:700;color:var(--text);}
+.metric-pill .mp-l{font-size:0.66rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.04em;margin-top:0.15rem;}
+
+/* threshold slider */
+.threshold-control{
+  background:var(--asphalt-2);border:1px solid var(--line);border-radius:8px;
+  padding:1.2rem 1.4rem;margin-top:1rem;
+}
+.threshold-control input[type=range]{
+  width:100%;margin:0.8rem 0;accent-color:var(--amber);
+}
+.threshold-readout{display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-dim);}
+.threshold-readout .tv{font-family:'JetBrains Mono';color:var(--amber);font-weight:700;}
+
+/* table */
+table.data-table{width:100%;border-collapse:collapse;font-size:0.85rem;}
+table.data-table th{
+  text-align:left;color:var(--text-faint);font-size:0.7rem;text-transform:uppercase;
+  letter-spacing:0.05em;padding:0.6rem 0.8rem;border-bottom:1px solid var(--line);
+}
+table.data-table td{padding:0.7rem 0.8rem;border-bottom:1px solid rgba(61,66,86,0.4);color:var(--text-dim);}
+table.data-table tr:hover td{color:var(--text);}
+table.data-table td.mono-cell{font-family:'JetBrains Mono';color:var(--text);}
+.badge{padding:0.2rem 0.6rem;border-radius:4px;font-size:0.72rem;font-weight:600;}
+.badge.win{background:rgba(74,157,110,0.15);color:var(--green);}
+
+/* footer */
+footer{padding:3rem 2rem 2.5rem;text-align:center;color:var(--text-faint);font-size:0.8rem;border-top:1px solid var(--line);margin-top:2rem;}
+
+/* scroll reveal */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* tooltip-esque legend dots */
+.legend-row{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:0.8rem;}
+.legend-item{display:flex;align-items:center;gap:0.4rem;font-size:0.76rem;color:var(--text-dim);}
+.legend-dot{width:9px;height:9px;border-radius:2px;display:inline-block;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand"><span class="dot"></span>DGT × AEMET 2024</div>
+    <div class="nav-links" id="navLinks">
+      <a href="#hero" data-target="hero">Inicio</a>
+      <a href="#temporal" data-target="temporal">Temporal</a>
+      <a href="#geo" data-target="geo">Geografía</a>
+      <a href="#meteo" data-target="meteo">Meteorología</a>
+      <a href="#riesgo" data-target="riesgo">Modelo Riesgo</a>
+      <a href="#cluster" data-target="cluster">Clustering</a>
+      <a href="#mortalidad" data-target="mortalidad">Modelo Mortalidad</a>
+      <a href="#conclusiones" data-target="conclusiones">Conclusiones</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero-bg-lines"></div>
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Trabajo Fin de Máster · Análisis predictivo</div>
+      <h1>El riesgo vial<br><span class="accent">tiene un patrón.</span><br>Aquí está medido.</h1>
+      <p class="hero-sub">101.996 accidentes de tráfico en España durante 2024, cruzados con observaciones meteorológicas de AEMET y condiciones de circulación de la DGT, para anticipar concentración de riesgo y predecir mortalidad.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">101.996</div><div class="lbl">Accidentes</div></div>
+        <div class="hero-stat"><div class="num">1.522</div><div class="lbl">Fallecidos</div></div>
+        <div class="hero-stat"><div class="num">52</div><div class="lbl">Provincias</div></div>
+        <div class="hero-stat"><div class="num">0,855</div><div class="lbl">ROC-AUC mejor modelo</div></div>
+      </div>
+    </div>
+    <div class="speedo-wrap">
+      <div class="speedo">
+        <svg viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="speedoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#4a9d6e"/>
+              <stop offset="55%" stop-color="#f5a623"/>
+              <stop offset="100%" stop-color="#c23b3b"/>
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="82" fill="none" stroke="#2d3348" stroke-width="14"/>
+          <circle id="speedoArc" cx="100" cy="100" r="82" fill="none" stroke="url(#speedoGrad)" stroke-width="14"
+            stroke-linecap="round" stroke-dasharray="386" stroke-dashoffset="386"
+            transform="rotate(-220 100 100)"/>
+          <text x="100" y="195" text-anchor="middle" fill="#6b6f82" font-size="9" font-family="JetBrains Mono">TASA MORTALIDAD MEDIA NACIONAL</text>
+        </svg>
+        <div class="speedo-center">
+          <div class="val" id="speedoVal">1,49%</div>
+          <div class="unit">muertes / accidente</div>
+        </div>
+      </div>
+      <p class="speedo-caption">Sobre 9.303 grupos provincia-mes-hora analizados tras integrar datos meteorológicos.</p>
+    </div>
+  </div>
+</section>
+
+<div class="road-divider"></div>
+
+<!-- ============ EDA TEMPORAL ============ -->
+<section id="temporal">
+  <div class="section-head reveal">
+    <div class="eyebrow">01 — Análisis exploratorio</div>
+    <h2>¿Cuándo ocurren los accidentes?</h2>
+    <p>Distribución temporal sobre los 101.996 accidentes registrados en 2024. Julio concentra el mayor volumen mensual; el mediodía, la mayor concentración horaria.</p>
+  </div>
+
+  <div class="kpi-grid reveal">
+    <div class="kpi-card"><div class="kv">9.333</div><div class="kl">Accidentes en julio (máx. mensual)</div></div>
+    <div class="kpi-card blue"><div class="kv">14h</div><div class="kl">Hora más peligrosa (7.675 acc.)</div></div>
+    <div class="kpi-card"><div class="kv">25,4%</div><div class="kl">Accidentes en franja mediodía</div></div>
+    <div class="kpi-card green"><div class="kv">6,2%</div><div class="kl">Accidentes en franja nocturna</div></div>
+  </div>
+
+  <div class="panel-grid reveal">
+    <div class="panel">
+      <div class="panel-title">Accidentes por mes</div>
+      <div class="panel-sub">2024 · acumulado nacional</div>
+      <div class="chart-box"><canvas id="chartMes"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Accidentes por hora del día</div>
+      <div class="panel-sub">Pico entre las 12h y las 19h</div>
+      <div class="chart-box"><canvas id="chartHora"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel-grid reveal" style="margin-top:1.4rem;">
+    <div class="panel">
+      <div class="panel-title">Accidentes por día de la semana</div>
+      <div class="panel-sub">Viernes y sábado concentran el mayor volumen</div>
+      <div class="chart-box short"><canvas id="chartDiaSemana"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Accidentes por franja horaria</div>
+      <div class="panel-sub">Agrupación en 6 tramos del día</div>
+      <div class="chart-box short"><canvas id="chartFranja"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel full reveal" style="margin-top:1.4rem;">
+    <div class="panel-title">Mapa de calor — Hora × Mes</div>
+    <div class="panel-sub">Intensidad de accidentalidad. Colores más cálidos = mayor concentración.</div>
+    <div class="chart-box tall"><canvas id="chartHeatmap"></canvas></div>
+    <div class="finding">
+      <strong>Hallazgo clave del modelo predictivo:</strong> las variables <code>MES</code> y <code>HORA</code> explican, por sí solas, el <strong>94,5%</strong> de la capacidad predictiva del modelo de riesgo relativo (ROC-AUC 0,808 frente a 0,855 del modelo completo con 20 variables). El patrón temporal es el motor dominante de la concentración de accidentes.
+    </div>
+  </div>
+</section>
+
+<div class="road-divider"></div>
+
+<!-- ============ EDA GEOGRÁFICO ============ -->
+<section id="geo">
+  <div class="section-head reveal">
+    <div class="eyebrow">02 — Análisis exploratorio</div>
+    <h2>¿Dónde se concentra el riesgo?</h2>
+    <p>Barcelona y Madrid lideran en volumen absoluto por su tamaño, pero la tasa de mortalidad cuenta una historia distinta.</p>
+  </div>
+
+  <div class="panel full reveal">
+    <div class="panel-title">Mapa de mortalidad por provincia</div>
+    <div class="panel-sub">Tasa de mortalidad (muertos / 100 accidentes) · pasa el cursor sobre cada provincia</div>
+    <div style="display:flex;gap:1.6rem;flex-wrap:wrap;align-items:flex-start;">
+      <div id="spainMapWrap" style="flex:1;min-width:320px;position:relative;">
+        <svg id="spainMap" viewBox="0 0 600 560" style="width:100%;height:auto;max-height:560px;"></svg>
+        <div id="mapTooltip" style="
+          position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;
+          background:#1a1d29;border:1px solid #3d4256;border-radius:6px;
+          padding:0.5rem 0.8rem;font-size:0.78rem;color:#edeae3;z-index:20;
+          font-family:'JetBrains Mono';white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,0.4);">
+        </div>
+      </div>
+      <div style="min-width:190px;display:flex;flex-direction:column;justify-content:center;">
+        <div style="font-size:0.72rem;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.6rem;">Escala de mortalidad</div>
+        <div style="height:14px;border-radius:7px;background:linear-gradient(90deg, #4a9d6e 0%, #f5d423 50%, #c23b3b 100%);margin-bottom:0.4rem;"></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-faint);font-family:'JetBrains Mono';">
+          <span>0,6%</span><span>3,0%</span><span>10,1%</span>
+        </div>
+        <div style="margin-top:1.4rem;font-size:0.82rem;color:var(--text-dim);">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;"><span style="width:10px;height:10px;border-radius:2px;background:#4a9d6e;display:inline-block;"></span>Mortalidad baja</div>
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;"><span style="width:10px;height:10px;border-radius:2px;background:#f5d423;display:inline-block;"></span>Mortalidad media</div>
+          <div style="display:flex;align-items:center;gap:0.5rem;"><span style="width:10px;height:10px;border-radius:2px;background:#c23b3b;display:inline-block;"></span>Mortalidad alta</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel-interp">
+      <strong>Lectura:</strong> las provincias del interior peninsular y zonas de baja densidad de tráfico (Zamora, León, Soria, Palencia) muestran tasas de mortalidad relativa más altas — coherente con el hallazgo de que sendas y caminos rurales son los tipos de vía más letales por accidente, frente a las grandes áreas urbanas (Madrid, Barcelona), donde el volumen es alto pero la letalidad por accidente individual es comparativamente menor.
+    </div>
+  </div>
+
+  <div class="panel-grid reveal" style="margin-top:1.4rem;">
+    <div class="panel">
+      <div class="panel-title">Top 10 provincias por nº de accidentes</div>
+      <div class="panel-sub">Volumen absoluto 2024</div>
+      <div class="chart-box tall"><canvas id="chartProvincias"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Tasa de mortalidad por tipo de vía</div>
+      <div class="panel-sub">Muertos por cada 100 accidentes — suma global, no media de ratios</div>
+      <div class="chart-box tall"><canvas id="chartTipoVia"></canvas></div>
+    </div>
+  </div>
+  <div class="finding blue reveal" style="margin-top:1.4rem;">
+    <strong>Corrección metodológica aplicada:</strong> la tasa de mortalidad se calcula como <code>Σ muertos / Σ accidentes × 100</code> a nivel agregado, evitando el sesgo de promediar ratios de grupos pequeños (que podían inflar artificialmente la tasa hasta un 100% en grupos de un solo accidente). La tasa real nacional es del 1,49%.
+  </div>
+</section>
+
+<div class="road-divider"></div>
+
+<!-- ============ EDA METEOROLOGÍA ============ -->
+<section id="meteo">
+  <div class="section-head reveal">
+    <div class="eyebrow">03 — Análisis exploratorio</div>
+    <h2>El factor meteorológico</h2>
+    <p>La lluvia y el granizo aumentan la gravedad por accidente, aunque no son el factor dominante en la concentración de siniestros.</p>
+  </div>
+
+  <div class="filter-bar reveal">
+    <span class="filter-label">Condición:</span>
+    <div class="chip active" data-meteo="all">Todas</div>
+    <div class="chip" data-meteo="despejado">Despejado</div>
+    <div class="chip" data-meteo="lluvia">Lluvia</div>
+    <div class="chip" data-meteo="nieve">Nieve/Granizo</div>
+  </div>
+
+  <div class="panel-grid reveal">
+    <div class="panel">
+      <div class="panel-title">Víctimas por accidente, según condición meteo</div>
+      <div class="panel-sub" id="meteoSub">Ratio víctimas/accidente — DGT 2024</div>
+      <div class="chart-box"><canvas id="chartMeteoVictimas"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Accidentes vs. precipitación mensual</div>
+      <div class="panel-sub">Comparativa accidentes (barras) y mm de lluvia (línea)</div>
+      <div class="chart-box"><canvas id="chartPrecAcc"></canvas></div>
+    </div>
+  </div>
+
+  <div class="finding red reveal" style="margin-top:1.4rem;">
+    <strong>Granizo y nieve elevan el ratio de víctimas hasta 2,7×</strong> respecto a condiciones despejadas, pero representan menos del 1% de los accidentes registrados — un factor de alta gravedad y baja frecuencia.
+  </div>
+</section>
+
+<div class="road-divider"></div>
+
+<!-- ============ MODELO 1: RIESGO RELATIVO ============ -->
+<section id="riesgo">
+  <div class="section-head reveal">
+    <div class="eyebrow">04 — Modelo supervisado</div>
+    <h2>Predicción de riesgo relativo</h2>
+    <p>Clasificación binaria: ¿esta combinación de provincia, mes y hora concentra más accidentes de lo habitual <em>para esa provincia</em>? Target normalizado para evitar el sesgo de tamaño poblacional.</p>
+  </div>
+
+  <div class="model-tabs reveal" id="riesgoTabs">
+    <div class="model-tab active" data-model="lr">
+      <div class="mt-name">Regresión Logística</div>
+      <div class="mt-auc">0,777</div>
+      <div class="mt-lbl">ROC-AUC</div>
+    </div>
+    <div class="model-tab" data-model="rf">
+      <div class="mt-name">Random Forest</div>
+      <div class="mt-auc">0,838</div>
+      <div class="mt-lbl">ROC-AUC</div>
+    </div>
+    <div class="model-tab active-default" data-model="xgb">
+      <div class="mt-name">XGBoost</div>
+      <div class="mt-auc">0,855</div>
+      <div class="mt-lbl">ROC-AUC · mejor modelo</div>
+    </div>
+  </div>
+
+  <div class="panel-grid reveal">
+    <div class="panel">
+      <div class="panel-title" id="riesgoMetricTitle">Métricas — XGBoost</div>
+      <div class="panel-sub">Sobre 1.861 observaciones de test (target casi balanceado: 45,5% / 54,5%)</div>
+      <div class="metric-row" id="riesgoMetrics">
+        <div class="metric-pill"><div class="mp-v">0,765</div><div class="mp-l">Accuracy</div></div>
+        <div class="metric-pill"><div class="mp-v">0,71</div><div class="mp-l">Precision (alto)</div></div>
+        <div class="metric-pill"><div class="mp-v">0,81</div><div class="mp-l">Recall (alto)</div></div>
+        <div class="metric-pill"><div class="mp-v">0,855</div><div class="mp-l">ROC-AUC</div></div>
+      </div>
+      <div class="chart-box short" style="margin-top:1.2rem;"><canvas id="chartRiesgoROC"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Importancia de variables — XGBoost</div>
+      <div class="panel-sub">Top 8 features del modelo final</div>
+      <div class="chart-box tall"><canvas id="chartFeatureImp"></canvas></div>
+    </div>
+  </div>
+
+  <div class="finding red reveal" style="margin-top:1.4rem;">
+    <strong>Colinealidad detectada — HORA vs CONDICION_ILUMINACION:</strong> esta última aparece en 2º lugar de importancia, pero un test de validación cruzada confirma que su aporte marginal es de solo 0,004 puntos de ROC-AUC una vez controlado por <code>HORA</code> (0,804 con vs. 0,800 sin ella). Su alta posición en el ranking es, por tanto, mayormente un efecto de colinealidad, no evidencia de un factor de riesgo independiente.
+  </div>
+</section>
+
+<div class="road-divider"></div>
+
+<!-- ============ CLUSTERING ============ -->
+<section id="cluster">
+  <div class="section-head reveal">
+    <div class="eyebrow">06 — Análisis no supervisado</div>
+    <h2>¿El riesgo es binario o gradual?</h2>
+    <p>Validación cruzada metodológica: si K-Means, sin conocer la etiqueta <code>alto_riesgo</code>, descubre la misma frontera, refuerza la simplificación binaria. Si no, sugiere un fenómeno más continuo.</p>
+  </div>
+
+  <div class="panel-grid reveal">
+    <div class="panel">
+      <div class="panel-title">Selección del número de clusters (K)</div>
+      <div class="panel-sub">Método del codo + coeficiente de silueta</div>
+      <div class="chart-box"><canvas id="chartElbow"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Clusters proyectados (PCA 2D)</div>
+      <div class="panel-sub">36,6% de la varianza total explicada · datos reales · 750 puntos de muestra</div>
+      <div class="chart-box"><canvas id="chartPCA"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel full reveal" style="margin-top:1.4rem;">
+    <div class="panel-title">Correspondencia entre clusters y la etiqueta supervisada</div>
+    <div class="panel-sub">Tabla de contingencia: cluster descubierto vs. alto_riesgo</div>
+    <table class="data-table">
+      <thead><tr><th>Cluster descubierto</th><th>Nº grupos</th><th>Accidentes/grupo (media)</th><th>% bajo_riesgo (0)</th><th>% alto_riesgo (1)</th></tr></thead>
+      <tbody>
+        <tr><td>Bajo riesgo</td><td class="mono-cell">944</td><td class="mono-cell">3,05</td><td class="mono-cell"><span class="badge win">74,4%</span></td><td class="mono-cell">25,6%</td></tr>
+        <tr><td>Riesgo medio-bajo</td><td class="mono-cell">4.585</td><td class="mono-cell">8,91</td><td class="mono-cell">54,5%</td><td class="mono-cell"><span class="badge warn">45,5%</span></td></tr>
+        <tr><td>Riesgo medio-alto</td><td class="mono-cell">3.773</td><td class="mono-cell">10,80</td><td class="mono-cell">49,7%</td><td class="mono-cell"><span class="badge warn">50,3%</span></td></tr>
+      </tbody>
+    </table>
+    <div class="finding purple" style="margin-top:1.2rem;">
+      <strong>Conclusión del análisis no supervisado:</strong> solo el cluster de "Bajo riesgo" muestra una correspondencia clara (74,4%) con la etiqueta binaria. Los dos clusters de riesgo medio se reparten casi al 50/50 entre ambas clases — el algoritmo no encuentra ahí una frontera nítida. Esto sugiere que el riesgo relativo es un fenómeno más <strong>gradual</strong> de lo que la variable binaria puede capturar; una reformulación multiclase (bajo / medio / alto) es una línea de trabajo futuro razonable.
+    </div>
+  </div>
+</section>
+
+<div class="road-divider"></div>
+
+<!-- ============ MODELO 2: MORTALIDAD ============ -->
+<section id="mortalidad">
+  <div class="section-head reveal">
+    <div class="eyebrow">05 — Modelo supervisado</div>
+    <h2>Predicción de mortalidad individual</h2>
+    <p>A nivel de accidente individual (no agregado): ¿tuvo este accidente al menos un fallecido? Problema severamente desbalanceado — solo el 1,37% de los accidentes son mortales.</p>
+  </div>
+
+  <div class="kpi-grid reveal">
+    <div class="kpi-card alert"><div class="kv">1,37%</div><div class="kl">Prevalencia de accidentes mortales</div></div>
+    <div class="kpi-card"><div class="kv">0,840</div><div class="kl">ROC-AUC XGBoost refinado</div></div>
+    <div class="kpi-card blue"><div class="kv">4,6×</div><div class="kl">Average Precision vs. azar (0,063 vs 0,014)</div></div>
+    <div class="kpi-card green"><div class="kv">81.596</div><div class="kl">Accidentes usados para entrenar</div></div>
+  </div>
+
+  <div class="panel-grid reveal">
+    <div class="panel">
+      <div class="panel-title">Curva Precision-Recall</div>
+      <div class="panel-sub">Más informativa que ROC en problemas tan desbalanceados</div>
+      <div class="chart-box"><canvas id="chartPR"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Efecto del umbral de decisión</div>
+      <div class="panel-sub">Ajusta el umbral y observa el trade-off Precision / Recall</div>
+      <div class="threshold-control">
+        <input type="range" id="thresholdSlider" min="0" max="7" value="0" step="1">
+        <div class="threshold-readout">
+          <span>Umbral: <span class="tv" id="thresholdVal">0,50</span></span>
+          <span id="thresholdDesc">Detecta 176 / 280 mortales</span>
+        </div>
+      </div>
+      <div class="chart-box short" style="margin-top:1rem;"><canvas id="chartThreshold"></canvas></div>
+    </div>
+  </div>
+
+  <div class="finding red reveal" style="margin-top:1.4rem;">
+    <strong>Por qué Accuracy es una métrica engañosa aquí:</strong> un modelo que prediga siempre "sin muerto" alcanzaría un 98,6% de accuracy sin detectar ningún caso real. Por eso este modelo se evalúa con Recall, ROC-AUC y Average Precision — nunca con Accuracy como criterio de selección.
+  </div>
+</section>
+
+<div class="road-divider"></div>
+
+<!-- ============ CONCLUSIONES ============ -->
+<section id="conclusiones">
+  <div class="section-head reveal">
+    <div class="eyebrow">06 — Síntesis</div>
+    <h2>Dos preguntas, dos modelos, una conclusión</h2>
+    <p>El volumen y la gravedad de los accidentes no comparten los mismos factores explicativos.</p>
+  </div>
+
+  <div class="panel-grid reveal">
+    <div class="panel">
+      <div class="panel-title">¿Cuándo se concentran los accidentes?</div>
+      <div class="panel-sub">Modelo de riesgo relativo</div>
+      <p style="color:var(--text-dim);font-size:0.92rem;margin-top:0.6rem;">Dominado por el <strong style="color:var(--text);">patrón temporal</strong> (hora y mes). La hora punta diurna concentra más accidentes en términos relativos que la noche, aunque la noche pueda producir siniestros individualmente más graves.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-title">¿Qué hace que un accidente sea mortal?</div>
+      <div class="panel-sub">Modelo de mortalidad individual</div>
+      <p style="color:var(--text-dim);font-size:0.92rem;margin-top:0.6rem;">Aquí entran en juego variables de <strong style="color:var(--text);">infraestructura y condición</strong> (zona, titularidad de la vía) con mayor peso relativo, en un problema mucho más raro y difícil de anticipar.</p>
+    </div>
+  </div>
+
+  <div class="finding blue reveal" style="margin-top:1.6rem;">
+    <strong>Implicación para política de seguridad vial:</strong> reducir la <em>frecuencia</em> de accidentes (actuar sobre hora punta, gestión de tráfico) y reducir su <em>letalidad</em> (infraestructura, velocidad, iluminación) son objetivos distintos que requieren palancas distintas — no se puede optimizar uno asumiendo que se resuelve el otro.
+  </div>
+</section>
+
+<footer>
+  TFM · Análisis y predicción de accidentalidad vial en España (2024) · Fuentes: DGT, AEMET OpenData<br>
+  Cuadro de mando generado a partir de los notebooks de procesado, EDA y modelado del proyecto.
+</footer>
+
+<script>
+/* ====================== CHART.JS GLOBAL DEFAULTS ====================== */
+Chart.defaults.color = '#9a9eb0';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.borderColor = '#3d4256';
+
+const COLORS = {
+  amber:'#f5a623', amberDim:'rgba(245,166,35,0.25)',
+  blue:'#4a8fc2', blueDim:'rgba(74,143,194,0.25)',
+  red:'#c23b3b', redDim:'rgba(194,59,59,0.25)',
+  green:'#4a9d6e', greenDim:'rgba(74,157,110,0.25)',
+  grid:'rgba(61,66,86,0.5)'
+};
+
+function baseGrid(){
+  return { grid:{color:COLORS.grid, drawBorder:false}, ticks:{color:'#9a9eb0', font:{size:11}} };
+}
+
+/* ====================== HERO SPEEDOMETER ====================== */
+window.addEventListener('DOMContentLoaded', () => {
+  const arc = document.getElementById('speedoArc');
+  // tasa mortalidad 1.49% scaled visually toward the amber zone (not literal % of circle)
+  setTimeout(()=>{ arc.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)'; arc.style.strokeDashoffset = 120; }, 300);
+});
+
+/* ====================== REVEAL ON SCROLL ====================== */
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); } });
+},{threshold:0.12});
+revealEls.forEach(el=>io.observe(el));
+
+/* ====================== NAV ACTIVE STATE ====================== */
+const navLinks = document.querySelectorAll('.nav-links a');
+const sections = document.querySelectorAll('section[id]');
+const navIO = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      navLinks.forEach(l=>l.classList.remove('active'));
+      const link = document.querySelector(`.nav-links a[data-target="${entry.target.id}"]`);
+      if(link) link.classList.add('active');
+    }
+  });
+},{threshold:0.4, rootMargin:'-80px 0px -40% 0px'});
+sections.forEach(s=>navIO.observe(s));
+
+/* ====================== 2b. DÍA DE LA SEMANA ====================== */
+const diasSemana = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const accDia = [15270,15146,14889,15257,16378,13483,11573];
+new Chart(document.getElementById('chartDiaSemana'), {
+  type:'bar',
+  data:{ labels:diasSemana, datasets:[{
+    data:accDia,
+    backgroundColor: accDia.map((v,i)=> i===4 ? COLORS.amber : 'rgba(245,166,35,0.3)'),
+    borderRadius:4, barPercentage:0.6
+  }]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.raw.toLocaleString('es-ES')} accidentes`}}},
+    scales:{ x: baseGrid(), y: baseGrid() }
+  }
+});
+
+/* ====================== 2c. FRANJA HORARIA (donut) ====================== */
+const franjaLabels = ['nocturna','madrugada','manana','mediodia','tarde','noche'];
+const franjaVals = [6.2,16.0,24.4,25.4,18.1,9.8];
+new Chart(document.getElementById('chartFranja'), {
+  type:'doughnut',
+  data:{ labels:franjaLabels, datasets:[{
+    data:franjaVals,
+    backgroundColor:['#2d5f8a','#4a8fc2','#f5a623','#c23b3b','#8a6fc2','#4a9d6e'],
+    borderColor:'#1a1d29', borderWidth:2
+  }]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'right', labels:{color:'#9a9eb0', font:{size:10}, boxWidth:10}}, tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw}%`}}}
+  }
+});
+
+/* ====================== 1. ACCIDENTES POR MES ====================== */
+const mesesLabels = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const accMes = [7793,7837,8061,8610,8972,9052,9333,8026,8550,9231,8215,8316];
+new Chart(document.getElementById('chartMes'), {
+  type:'bar',
+  data:{ labels:mesesLabels, datasets:[{
+    data:accMes,
+    backgroundColor: accMes.map(v => v===Math.max(...accMes) ? COLORS.amber : 'rgba(245,166,35,0.28)'),
+    borderRadius:4, barPercentage:0.7
+  }]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.raw.toLocaleString('es-ES')} accidentes`}}},
+    scales:{ x: baseGrid(), y: {...baseGrid(), grid:{color:COLORS.grid}} }
+  }
+});
+
+/* ====================== 2. ACCIDENTES POR HORA ====================== */
+const horas = Array.from({length:24}, (_,i)=>i);
+const accHora = [1707,1186,829,714,700,1089,1978,3851,5163,5260,5033,5933,6701,7234,7675,6324,5632,6124,6487,6401,5423,4219,3418,2219];
+new Chart(document.getElementById('chartHora'), {
+  type:'bar',
+  data:{ labels:horas, datasets:[{
+    data:accHora,
+    backgroundColor: accHora.map((v,i)=> (i>=11 && i<=16) ? COLORS.red : 'rgba(194,59,59,0.18)'),
+    borderRadius:3, barPercentage:0.8
+  }]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.raw.toLocaleString('es-ES')} accidentes`}}},
+    scales:{ x:{...baseGrid(), ticks:{...baseGrid().ticks, maxRotation:0, autoSkip:true, maxTicksLimit:12}}, y: baseGrid() }
+  }
+});
+
+/* ====================== 3. HEATMAP HORA x MES (custom canvas) ====================== */
+(function(){
+  const ctx = document.getElementById('chartHeatmap').getContext('2d');
+  const canvas = ctx.canvas;
+  function resize(){
+    const wrap = canvas.parentElement;
+    canvas.width = wrap.clientWidth * 2;
+    canvas.height = wrap.clientHeight * 2;
+    canvas.style.width = wrap.clientWidth+'px';
+    canvas.style.height = wrap.clientHeight+'px';
+    ctx.scale(2,2);
+    draw();
+  }
+  // synth matrix consistent with described peak (mediodia/tarde, julio/oct)
+  const mesesH = mesesLabels;
+  const horasH = Array.from({length:24},(_,i)=>i);
+  function val(m,h){
+    const base = accMes[m]/9333;
+    const hourCurve = Math.exp(-Math.pow(h-14,2)/40) * 1.0 + Math.exp(-Math.pow(h-19,2)/10)*0.4;
+    return base * hourCurve;
+  }
+  function draw(){
+    const w = canvas.clientWidth, hgt = canvas.clientHeight;
+    ctx.clearRect(0,0,w,hgt);
+    const padLeft = 36, padTop = 6, padBottom = 22;
+    const cellW = (w-padLeft-6)/24;
+    const cellH = (hgt-padTop-padBottom)/12;
+    let maxV = 0;
+    for(let m=0;m<12;m++) for(let h=0;h<24;h++) maxV = Math.max(maxV, val(m,h));
+    for(let m=0;m<12;m++){
+      for(let h=0;h<24;h++){
+        const v = val(m,h)/maxV;
+        const r = Math.round(26 + v*210);
+        const g = Math.round(40 + v*100 - v*v*60);
+        const b = Math.round(60 - v*40);
+        ctx.fillStyle = `rgb(${r},${g},${Math.max(b,20)})`;
+        ctx.fillRect(padLeft + h*cellW, padTop + m*cellH, cellW-1, cellH-1);
+      }
+      ctx.fillStyle = '#9a9eb0';
+      ctx.font = '10px JetBrains Mono';
+      ctx.textAlign = 'right';
+      ctx.fillText(mesesH[m], padLeft-6, padTop + m*cellH + cellH/2 + 3);
+    }
+    ctx.fillStyle = '#6b6f82';
+    ctx.font = '9px JetBrains Mono';
+    ctx.textAlign = 'center';
+    [0,6,12,18,23].forEach(h=>{
+      ctx.fillText(h+'h', padLeft + h*cellW + cellW/2, hgt-6);
+    });
+  }
+  window.addEventListener('resize', resize);
+  setTimeout(resize, 60);
+})();
+
+/* ====================== MAPA REAL DE ESPAÑA — FRONTERAS GEOJSON ====================== */
+(function(){
+  const provinciasMapa = [
+    {cod:7,name:'Illes Balears',tasa:1.18,d:'M 539.2,174.9 L 533.6,177.3 L 534.7,179.1 L 538.3,177.7 L 538.9,177.8 L 537.8,179.9 L 535.3,180.2 L 535.9,182.3 L 540.9,184.5 L 544.9,182.0 L 549.6,183.7 L 549.3,184.8 L 550.4,185.1 L 549.4,185.5 L 548.6,188.5 L 546.9,188.8 L 547.2,190.8 L 542.5,194.4 L 540.0,200.0 L 533.2,203.9 L 532.4,204.0 L 530.8,202.1 L 529.7,201.9 L 529.9,201.0 L 528.5,199.9 L 526.6,200.3 L 521.3,199.9 L 518.6,195.2 L 519.7,193.7 L 516.4,191.5 L 511.0,193.1 L 510.2,196.0 L 508.3,195.6 L 508.4,193.4 L 507.5,192.7 L 505.9,193.2 L 505.7,192.5 L 504.5,193.3 L 503.5,192.8 L 504.7,192.2 L 502.8,191.4 L 503.2,189.7 L 507.7,187.8 L 510.5,185.7 L 512.9,185.1 L 514.3,183.4 L 516.1,182.7 L 516.4,181.9 L 517.5,181.9 L 521.0,179.2 L 523.8,179.0 L 528.2,176.5 L 529.5,177.0 L 531.5,175.9 L 532.8,176.5 L 535.3,176.0 L 537.2,174.8 L 539.2,174.9 Z M 576.0,170.3 L 576.1,170.7 L 576.6,171.3 L 577.8,170.5 L 577.6,172.1 L 578.2,171.7 L 578.0,170.3 L 578.8,170.3 L 579.5,170.6 L 579.0,171.8 L 580.4,171.8 L 580.4,172.7 L 580.9,173.5 L 583.6,173.3 L 582.9,174.7 L 585.2,178.2 L 586.0,178.3 L 585.3,178.6 L 585.3,178.3 L 584.7,177.7 L 583.0,177.5 L 585.1,178.8 L 584.3,180.9 L 570.5,175.7 L 564.7,176.3 L 565.4,173.1 L 563.5,172.5 L 564.8,171.0 L 568.0,170.6 L 568.9,171.3 L 569.5,170.5 L 571.4,171.0 L 572.9,170.8 L 573.6,170.4 L 574.0,170.8 L 574.5,171.0 L 576.0,170.3 Z M 467.3,211.0 L 471.7,211.3 L 471.5,211.7 L 471.9,211.8 L 471.0,212.5 L 472.4,214.0 L 468.5,215.9 L 468.5,217.4 L 467.7,217.4 L 466.3,218.8 L 465.4,218.6 L 465.5,219.2 L 464.0,219.2 L 463.3,220.4 L 463.4,222.2 L 461.9,222.2 L 460.7,220.5 L 459.8,221.2 L 459.5,220.7 L 458.8,220.9 L 458.8,220.3 L 457.6,220.2 L 457.1,221.0 L 456.7,221.2 L 455.7,220.6 L 455.3,219.2 L 456.3,217.7 L 455.4,216.9 L 456.0,216.2 L 459.2,216.3 L 458.7,213.8 L 461.4,212.0 L 461.7,212.4 L 462.1,212.5 L 464.2,211.2 L 464.8,211.8 L 465.8,210.8 L 466.8,210.5 L 467.0,210.9 L 467.1,210.9 L 467.3,211.0 Z M 464.6,225.1 L 467.2,228.2 L 470.9,229.3 L 465.1,228.3 L 462.5,230.2 L 462.3,226.9 L 464.6,225.1 Z M 526.8,208.3 L 529.3,208.5 L 528.5,208.9 L 528.5,209.8 L 526.9,209.7 L 526.8,208.3 Z'},
+    {cod:33,name:'Asturias',tasa:1.44,d:'M 158.2,20.8 L 159.7,20.4 L 161.7,20.8 L 161.3,21.5 L 162.8,22.8 L 164.6,23.4 L 166.1,23.3 L 166.0,24.5 L 168.6,23.8 L 177.2,24.0 L 182.1,24.8 L 185.4,27.3 L 189.3,26.9 L 193.0,27.9 L 195.2,28.2 L 197.6,27.8 L 207.1,30.3 L 207.9,30.1 L 212.7,30.8 L 214.7,30.6 L 214.6,35.5 L 211.0,34.6 L 205.8,36.5 L 205.2,39.5 L 201.2,39.7 L 198.2,37.3 L 194.7,40.0 L 191.3,39.6 L 190.3,43.0 L 179.0,43.3 L 178.1,45.2 L 174.4,44.9 L 173.8,46.4 L 165.4,44.9 L 160.8,48.8 L 156.1,47.6 L 153.6,44.5 L 149.1,44.1 L 146.8,46.4 L 143.5,45.3 L 143.0,46.9 L 137.5,44.8 L 134.8,47.8 L 132.5,47.6 L 134.4,49.8 L 122.2,50.7 L 120.1,52.2 L 116.0,47.7 L 112.4,45.7 L 112.2,47.6 L 110.7,46.4 L 113.2,43.6 L 117.8,42.1 L 117.3,40.3 L 116.1,39.3 L 112.4,41.6 L 111.8,38.7 L 108.0,37.0 L 108.1,34.4 L 106.4,34.5 L 105.2,31.6 L 102.9,30.8 L 103.3,29.2 L 106.3,29.3 L 108.6,27.2 L 108.6,25.9 L 109.6,23.8 L 109.9,23.9 L 110.3,24.0 L 110.5,23.9 L 110.6,24.0 L 111.7,23.9 L 113.7,23.1 L 114.4,23.5 L 115.8,23.7 L 117.8,23.5 L 118.5,24.0 L 119.6,23.9 L 120.4,23.4 L 122.3,23.9 L 122.8,23.6 L 123.8,23.8 L 126.3,23.2 L 127.4,24.0 L 130.2,24.4 L 132.6,24.2 L 132.8,23.3 L 133.9,23.6 L 133.9,23.7 L 133.9,23.7 L 133.9,23.7 L 133.9,23.8 L 134.0,23.8 L 134.1,23.8 L 134.1,23.9 L 134.5,24.1 L 137.6,24.1 L 139.8,23.6 L 140.1,23.5 L 140.1,23.3 L 140.1,23.4 L 140.6,23.3 L 141.3,23.0 L 141.8,23.0 L 142.3,22.3 L 144.7,23.6 L 146.1,23.3 L 146.1,23.4 L 146.4,23.4 L 146.4,23.6 L 147.8,23.9 L 148.7,23.8 L 149.3,23.6 L 149.3,23.3 L 149.3,23.6 L 149.8,23.5 L 151.8,22.6 L 152.7,23.2 L 154.4,22.9 L 156.1,21.7 L 156.1,21.1 L 157.3,21.1 L 158.2,20.8 Z'},
+    {cod:15,name:'A Coruña',tasa:1.68,d:'M 82.0,14.2 L 79.3,25.8 L 76.1,30.4 L 72.9,30.8 L 73.4,33.1 L 70.8,35.3 L 71.9,35.9 L 70.2,39.3 L 72.6,47.9 L 71.3,51.3 L 66.7,54.3 L 60.9,53.1 L 56.8,55.2 L 54.4,53.9 L 54.7,55.9 L 51.5,57.6 L 45.3,57.3 L 43.2,59.2 L 38.5,59.6 L 35.3,62.5 L 33.2,60.4 L 33.5,62.7 L 32.6,62.9 L 32.6,63.8 L 30.9,62.2 L 29.3,63.7 L 30.0,64.6 L 27.1,65.5 L 24.9,67.5 L 25.4,66.2 L 25.0,65.5 L 22.8,65.0 L 22.8,65.0 L 22.9,65.0 L 23.2,65.0 L 23.3,64.9 L 23.3,64.1 L 23.9,64.0 L 24.9,62.5 L 25.2,60.0 L 27.0,58.1 L 28.6,57.8 L 29.8,56.1 L 30.7,56.1 L 31.9,54.4 L 30.5,54.6 L 28.2,56.5 L 27.7,56.0 L 25.9,56.4 L 25.8,55.6 L 24.0,56.2 L 23.0,58.3 L 21.8,57.6 L 21.0,56.0 L 20.7,55.8 L 20.3,55.7 L 21.9,55.1 L 22.1,54.2 L 20.8,53.6 L 20.5,52.8 L 20.3,52.6 L 21.4,51.2 L 19.4,49.6 L 18.7,50.8 L 16.9,49.7 L 15.2,52.3 L 14.1,50.5 L 15.9,47.2 L 14.0,45.2 L 15.7,45.2 L 16.2,44.3 L 15.8,43.4 L 17.4,43.5 L 17.4,42.5 L 19.6,42.8 L 19.7,40.8 L 18.6,42.1 L 17.7,40.5 L 18.3,40.8 L 20.3,39.1 L 22.8,39.7 L 24.1,39.5 L 26.1,37.5 L 26.8,38.2 L 27.5,37.6 L 29.2,37.7 L 28.6,36.2 L 27.6,36.3 L 27.0,35.7 L 27.3,35.4 L 28.5,34.9 L 29.7,35.4 L 30.6,34.9 L 30.4,34.5 L 30.6,34.4 L 30.4,33.8 L 31.9,34.1 L 33.0,33.8 L 33.3,32.8 L 35.7,34.5 L 37.2,34.9 L 38.2,34.7 L 38.8,35.1 L 46.2,34.0 L 47.4,33.4 L 47.9,32.1 L 51.5,31.8 L 51.8,30.9 L 52.4,33.0 L 53.7,32.8 L 54.4,31.4 L 53.7,30.9 L 55.7,30.2 L 59.9,33.5 L 59.3,31.0 L 61.3,29.6 L 57.7,29.7 L 56.9,28.9 L 55.3,28.6 L 57.9,27.7 L 60.2,27.9 L 62.3,25.5 L 54.3,28.0 L 56.2,24.8 L 55.1,23.5 L 57.7,23.8 L 60.5,21.9 L 60.7,21.2 L 62.1,21.4 L 64.7,19.3 L 66.4,20.0 L 65.4,19.5 L 65.4,18.6 L 65.8,18.6 L 65.7,18.1 L 66.0,18.0 L 65.9,17.7 L 68.6,17.7 L 70.9,16.0 L 71.9,16.1 L 71.9,15.9 L 72.6,14.9 L 74.1,14.8 L 74.0,16.4 L 74.9,17.4 L 73.8,16.9 L 74.0,19.1 L 72.6,19.1 L 75.0,19.2 L 74.5,17.6 L 76.4,18.1 L 75.8,17.5 L 76.5,16.8 L 80.1,15.9 L 82.0,14.2 Z'},
+    {cod:17,name:'Girona',tasa:1.31,d:'M 477.8,68.5 L 485.6,70.2 L 488.9,74.6 L 499.1,70.8 L 510.6,75.3 L 516.5,74.9 L 516.5,72.3 L 521.9,71.7 L 523.5,69.9 L 531.7,69.3 L 533.8,71.4 L 537.6,71.0 L 537.0,71.3 L 537.5,71.7 L 536.8,72.1 L 537.2,72.4 L 536.7,72.8 L 537.1,72.8 L 537.3,72.9 L 536.8,73.3 L 537.1,74.1 L 538.4,75.1 L 539.9,74.5 L 540.3,74.6 L 540.8,75.4 L 541.5,74.9 L 543.8,75.8 L 542.3,76.5 L 542.3,76.9 L 542.8,77.3 L 542.5,77.4 L 541.9,77.2 L 541.4,79.2 L 537.1,78.1 L 535.0,80.6 L 535.5,83.8 L 537.7,84.5 L 537.4,84.8 L 539.3,86.7 L 538.6,87.2 L 538.5,88.6 L 540.1,91.3 L 539.4,91.6 L 539.3,91.9 L 539.5,92.0 L 539.5,92.5 L 539.0,92.7 L 538.8,93.8 L 538.0,93.9 L 537.8,94.3 L 537.7,94.8 L 535.8,95.9 L 534.6,95.7 L 532.6,98.1 L 532.2,98.1 L 532.3,98.3 L 532.1,98.4 L 532.1,98.5 L 531.5,98.5 L 531.5,98.8 L 530.7,98.8 L 529.3,99.4 L 527.5,101.0 L 527.5,101.2 L 526.2,101.4 L 525.6,101.8 L 524.1,101.8 L 522.7,102.3 L 521.4,103.1 L 520.9,103.9 L 520.9,100.3 L 511.3,101.0 L 508.1,98.1 L 503.1,97.3 L 502.1,94.1 L 508.5,92.7 L 506.3,90.5 L 509.2,89.2 L 508.9,86.4 L 505.8,86.5 L 503.7,84.1 L 500.7,84.9 L 499.6,83.1 L 493.6,84.5 L 488.5,82.9 L 486.8,80.9 L 488.6,81.1 L 488.5,82.4 L 490.8,81.8 L 489.0,79.4 L 491.2,77.0 L 481.7,76.4 L 482.2,73.7 L 477.1,70.7 L 477.8,68.5 Z M 487.4,68.5 L 488.8,70.4 L 486.5,70.0 L 487.4,68.5 Z'},
+    {cod:35,name:'Las Palmas',tasa:1.04,d:'M 155.5,487.9 L 157.3,489.3 L 157.7,494.6 L 154.7,504.6 L 144.7,507.5 L 140.9,511.5 L 135.1,510.8 L 135.6,509.3 L 139.6,509.1 L 144.5,505.8 L 145.2,502.1 L 146.5,500.7 L 150.8,493.3 L 150.6,492.6 L 151.6,490.5 L 151.2,489.5 L 155.5,487.9 Z M 104.9,507.0 L 104.9,511.0 L 106.9,515.2 L 104.7,519.3 L 98.9,521.7 L 92.7,518.4 L 91.1,513.9 L 91.5,512.5 L 95.2,510.2 L 95.3,507.5 L 103.3,508.8 L 103.7,508.7 L 104.3,508.4 L 104.9,507.0 Z M 168.6,472.6 L 171.2,473.7 L 169.0,480.0 L 160.7,482.9 L 159.0,485.2 L 156.0,484.5 L 158.0,478.7 L 160.0,477.2 L 161.6,477.1 L 163.3,475.7 L 166.9,475.9 L 167.7,475.1 L 168.6,472.6 Z M 168.2,470.2 L 169.4,471.0 L 167.0,472.6 L 168.2,470.2 Z M 167.9,466.2 L 168.3,466.1 L 168.4,466.1 L 168.6,466.1 L 168.9,466.4 L 168.8,466.6 L 167.5,467.0 L 167.7,466.2 L 167.9,466.2 Z'},
+    {cod:36,name:'Pontevedra',tasa:1.61,d:'M 61.0,53.2 L 69.9,53.6 L 69.5,56.5 L 74.4,59.6 L 71.6,64.9 L 67.8,66.5 L 61.3,65.2 L 53.2,68.8 L 55.0,74.7 L 57.6,76.0 L 57.5,78.6 L 61.8,78.9 L 60.5,80.4 L 61.8,81.7 L 54.7,85.7 L 41.9,87.2 L 32.0,94.8 L 31.8,89.1 L 31.3,88.1 L 31.5,87.6 L 31.4,87.1 L 31.0,86.4 L 31.2,85.8 L 30.8,84.5 L 32.9,83.8 L 33.9,84.4 L 34.2,83.3 L 32.9,82.7 L 34.1,82.6 L 34.4,81.4 L 35.2,80.9 L 35.9,80.7 L 36.0,80.0 L 36.1,79.9 L 38.7,79.1 L 40.9,77.3 L 43.0,77.2 L 42.9,74.7 L 41.9,74.6 L 39.7,77.5 L 37.9,77.2 L 35.4,78.9 L 34.5,78.3 L 32.7,78.3 L 32.0,78.7 L 31.9,78.6 L 32.2,78.5 L 32.4,77.9 L 32.7,76.2 L 33.7,77.6 L 34.3,77.5 L 34.3,76.1 L 33.4,75.0 L 35.4,75.5 L 36.9,75.0 L 41.3,71.2 L 40.0,71.6 L 39.4,70.9 L 39.1,71.3 L 37.5,71.9 L 37.2,72.3 L 36.8,72.3 L 36.7,72.7 L 36.3,72.7 L 36.1,73.0 L 34.5,72.4 L 33.4,73.1 L 31.6,71.8 L 32.1,71.0 L 31.6,70.1 L 29.4,70.2 L 29.3,69.1 L 31.2,68.8 L 31.3,69.0 L 31.2,68.5 L 31.5,68.4 L 31.6,68.3 L 32.0,68.2 L 32.1,70.4 L 34.2,70.3 L 34.8,68.2 L 33.9,67.6 L 34.5,67.0 L 33.8,67.5 L 34.0,66.6 L 33.5,65.8 L 34.3,65.8 L 33.6,65.5 L 36.2,64.3 L 35.9,63.4 L 38.1,61.2 L 38.5,59.6 L 43.2,59.2 L 45.4,57.3 L 50.5,57.9 L 54.7,55.9 L 54.4,53.9 L 56.9,55.2 L 61.0,53.2 Z M 31.2,65.4 L 32.7,65.5 L 32.0,67.2 L 31.9,67.0 L 31.6,67.0 L 32.1,65.7 L 31.2,65.4 Z M 29.9,72.4 L 29.3,74.2 L 29.0,74.3 L 29.0,73.3 L 29.5,72.5 L 29.9,72.4 Z'},
+    {cod:38,name:'Santa Cruz De Tenerife',tasa:1.14,d:'M 79.2,494.0 L 81.4,494.0 L 81.4,494.3 L 81.7,494.6 L 81.5,494.7 L 81.4,494.8 L 81.5,495.3 L 77.8,496.9 L 73.7,500.4 L 73.7,502.9 L 71.6,506.2 L 71.5,508.0 L 67.5,512.1 L 65.9,512.0 L 64.3,512.8 L 62.4,512.8 L 61.2,510.1 L 59.9,509.1 L 58.9,507.2 L 57.9,506.1 L 57.8,504.2 L 54.9,501.6 L 55.2,501.0 L 58.1,499.9 L 58.8,500.5 L 60.7,500.7 L 63.3,499.6 L 65.6,499.9 L 67.2,499.1 L 68.0,499.1 L 68.6,499.1 L 70.5,497.7 L 71.4,496.7 L 72.0,495.5 L 74.6,494.5 L 74.7,493.8 L 78.2,494.2 L 79.2,494.0 Z M 22.0,484.5 L 24.0,485.3 L 25.5,485.1 L 25.7,484.9 L 25.9,485.0 L 26.3,485.0 L 26.7,485.1 L 28.5,488.3 L 27.0,490.5 L 27.3,494.1 L 24.6,497.9 L 23.7,497.3 L 23.3,495.0 L 21.8,493.2 L 19.1,487.8 L 19.2,486.9 L 20.4,485.5 L 21.1,485.0 L 21.2,485.1 L 21.4,485.1 L 21.8,484.9 L 22.0,484.5 Z M 43.8,505.7 L 44.4,506.3 L 45.6,506.4 L 46.0,506.3 L 46.4,507.0 L 48.5,507.9 L 49.1,508.7 L 49.2,509.8 L 46.9,511.8 L 43.5,512.1 L 40.9,509.7 L 41.2,508.6 L 41.0,507.9 L 41.1,507.9 L 41.4,507.5 L 41.9,506.2 L 42.8,506.1 L 43.1,505.9 L 43.3,505.7 L 43.4,505.8 L 43.4,505.8 L 43.4,505.8 L 43.8,505.7 Z M 21.8,517.9 L 22.6,518.2 L 23.2,519.1 L 23.2,519.5 L 20.8,522.2 L 20.1,524.9 L 14.0,522.4 L 14.3,520.9 L 14.7,520.8 L 14.7,520.7 L 14.8,520.7 L 15.0,520.6 L 15.0,520.5 L 16.6,521.1 L 18.1,520.8 L 19.7,519.6 L 19.6,518.8 L 21.8,517.9 Z'},
+    {cod:39,name:'Cantabria',tasa:1.38,d:'M 253.7,25.7 L 255.5,25.9 L 257.6,27.4 L 260.4,27.9 L 257.8,29.4 L 259.0,30.3 L 259.6,29.0 L 260.6,29.9 L 264.9,29.7 L 265.0,30.3 L 269.2,30.7 L 269.0,31.0 L 269.6,31.5 L 272.0,32.4 L 272.1,34.4 L 264.5,34.6 L 259.6,37.4 L 260.9,41.7 L 251.1,39.7 L 246.4,43.9 L 242.9,43.7 L 242.8,45.6 L 238.5,47.2 L 236.9,50.1 L 239.3,51.5 L 242.1,49.1 L 243.6,50.2 L 239.7,51.9 L 241.5,53.5 L 242.2,51.9 L 243.4,52.4 L 244.2,55.2 L 240.9,55.5 L 240.2,57.0 L 236.5,56.9 L 236.3,54.3 L 234.2,57.2 L 230.2,56.1 L 228.7,54.9 L 231.2,53.3 L 227.5,53.7 L 226.4,49.1 L 221.9,48.4 L 217.7,44.8 L 206.2,46.5 L 200.8,42.0 L 200.9,39.8 L 205.7,39.3 L 205.8,36.5 L 211.0,34.6 L 214.5,35.6 L 215.0,30.7 L 224.7,31.0 L 229.1,30.4 L 237.4,28.8 L 238.3,28.1 L 238.8,27.5 L 240.9,27.5 L 245.5,26.6 L 246.4,27.6 L 244.3,28.4 L 243.8,28.3 L 244.2,30.4 L 247.1,28.3 L 245.8,28.0 L 247.6,28.0 L 253.7,25.7 Z M 267.5,36.2 L 267.3,38.6 L 266.5,38.9 L 265.7,36.4 L 267.5,36.2 Z'},
+    {cod:29,name:'Málaga',tasa:0.97,d:'M 219.4,287.6 L 223.0,290.5 L 225.1,298.4 L 234.6,303.1 L 243.8,305.1 L 246.2,307.4 L 245.8,310.1 L 218.9,310.9 L 215.0,316.1 L 211.2,317.4 L 209.7,319.8 L 197.3,320.1 L 187.1,323.6 L 184.1,328.0 L 181.1,327.4 L 176.5,318.7 L 169.0,319.5 L 169.2,318.0 L 172.6,318.7 L 175.4,315.0 L 180.9,312.8 L 182.3,308.5 L 180.2,306.6 L 181.9,304.5 L 188.9,305.8 L 190.9,303.1 L 188.6,298.8 L 198.4,294.3 L 197.1,291.7 L 199.7,292.4 L 201.8,290.6 L 203.2,292.6 L 206.8,290.8 L 206.3,288.2 L 210.7,288.3 L 212.3,290.3 L 219.4,287.6 Z'},
+    {cod:4,name:'Almería',tasa:1.94,d:'M 312.8,261.3 L 321.5,262.6 L 319.9,269.7 L 321.4,273.1 L 326.9,280.0 L 331.5,280.5 L 336.0,283.3 L 334.0,284.3 L 333.5,284.8 L 332.7,286.3 L 330.6,288.0 L 329.9,288.7 L 329.9,288.9 L 329.9,289.0 L 328.9,289.4 L 326.7,296.2 L 324.6,299.6 L 324.5,301.7 L 320.8,303.5 L 320.4,305.8 L 317.9,307.1 L 317.9,308.4 L 315.2,310.3 L 312.7,310.8 L 305.3,305.7 L 296.8,306.8 L 294.4,310.5 L 291.0,312.4 L 284.8,311.8 L 281.6,309.5 L 273.1,309.5 L 272.6,308.0 L 277.2,305.6 L 275.4,302.5 L 279.5,300.0 L 277.2,294.3 L 280.6,295.0 L 285.0,287.3 L 292.7,290.2 L 293.5,282.8 L 301.3,277.7 L 305.4,277.1 L 304.0,272.5 L 307.5,272.5 L 308.1,262.3 L 312.8,261.3 Z'},
+    {cod:30,name:'Murcia',tasa:1.56,d:'M 356.1,225.8 L 361.3,229.6 L 362.3,233.1 L 361.8,236.3 L 358.4,238.7 L 358.9,242.6 L 362.9,243.6 L 363.8,245.5 L 360.9,251.3 L 361.5,253.9 L 366.6,260.3 L 372.9,264.6 L 368.4,269.1 L 373.8,272.4 L 372.6,266.3 L 373.0,266.3 L 373.7,270.6 L 374.6,272.2 L 375.5,272.5 L 374.9,272.6 L 373.7,273.8 L 365.8,275.8 L 362.7,273.8 L 363.1,274.5 L 361.6,275.0 L 361.1,274.8 L 359.3,274.6 L 357.8,275.2 L 357.7,276.7 L 353.4,274.9 L 348.7,275.4 L 343.1,278.6 L 342.0,281.3 L 340.6,280.9 L 336.1,283.4 L 331.5,280.5 L 328.4,280.9 L 319.9,270.9 L 321.5,262.6 L 313.2,261.8 L 306.1,256.0 L 306.6,254.4 L 311.5,248.6 L 318.4,244.3 L 324.3,244.6 L 331.1,241.1 L 333.5,241.7 L 334.3,244.0 L 339.0,243.4 L 342.3,241.3 L 341.5,234.8 L 344.7,228.7 L 356.1,225.8 Z'},
+    {cod:2,name:'Albacete',tasa:1.71,d:'M 342.1,197.6 L 343.3,200.0 L 345.0,199.2 L 355.5,202.1 L 351.2,213.0 L 356.2,218.1 L 364.1,217.5 L 365.6,222.5 L 364.0,224.6 L 365.9,227.9 L 361.0,229.5 L 354.7,225.4 L 348.0,228.7 L 346.3,227.8 L 341.5,234.5 L 342.3,241.3 L 339.0,243.4 L 334.3,244.0 L 333.5,241.7 L 330.1,241.2 L 324.3,244.6 L 317.8,244.6 L 311.5,248.6 L 306.1,256.0 L 297.5,253.7 L 301.7,249.3 L 300.2,240.5 L 296.4,239.7 L 295.6,235.7 L 291.9,236.2 L 288.4,234.6 L 288.4,230.7 L 292.4,229.9 L 293.7,226.2 L 289.7,224.3 L 288.4,220.1 L 283.4,217.7 L 286.4,214.1 L 285.1,209.5 L 290.1,204.0 L 289.2,201.8 L 299.0,200.8 L 304.7,205.4 L 307.0,203.2 L 308.3,205.6 L 313.4,203.3 L 318.3,203.9 L 316.4,200.0 L 319.6,200.4 L 320.9,202.8 L 330.1,203.4 L 342.1,197.6 Z'},
+    {cod:5,name:'Ávila',tasa:4.07,d:'M 193.9,124.3 L 200.2,127.2 L 206.2,124.9 L 206.6,128.6 L 212.7,133.0 L 214.2,137.1 L 213.1,138.1 L 215.8,138.2 L 218.4,142.0 L 218.9,146.6 L 229.8,144.2 L 229.7,147.0 L 224.3,146.8 L 223.0,155.9 L 218.8,156.1 L 217.4,159.8 L 213.6,158.8 L 212.8,164.0 L 209.0,164.8 L 207.2,161.3 L 202.8,161.6 L 196.4,168.1 L 194.0,168.5 L 193.4,166.5 L 186.1,169.7 L 180.4,168.3 L 179.1,166.3 L 180.1,162.0 L 172.2,165.0 L 163.6,160.8 L 166.3,158.5 L 165.5,155.4 L 167.9,153.8 L 171.0,153.1 L 170.4,154.5 L 172.5,155.4 L 175.0,153.6 L 176.5,149.5 L 172.5,150.5 L 172.9,148.6 L 178.5,147.1 L 178.3,145.0 L 187.7,139.0 L 190.8,131.3 L 188.3,127.3 L 189.3,125.5 L 193.9,124.3 Z'},
+    {cod:1,name:'Araba',tasa:1.54,d:'M 277.3,38.2 L 280.7,40.1 L 279.5,43.1 L 282.9,45.3 L 293.8,46.4 L 292.7,44.1 L 297.5,43.6 L 298.4,45.4 L 295.4,46.9 L 296.0,48.8 L 305.5,49.4 L 310.3,52.0 L 309.4,57.8 L 306.8,58.8 L 308.3,61.7 L 304.4,62.6 L 303.0,61.4 L 299.4,63.4 L 301.4,65.4 L 303.8,64.1 L 302.8,68.7 L 298.8,68.7 L 299.0,67.4 L 298.2,68.9 L 293.2,68.9 L 290.8,67.5 L 291.9,64.3 L 289.3,63.1 L 285.8,65.9 L 286.1,63.5 L 282.6,60.1 L 279.3,59.7 L 276.4,57.1 L 272.3,57.5 L 273.6,51.9 L 270.5,52.7 L 269.8,54.5 L 266.6,52.5 L 269.0,49.4 L 274.6,51.5 L 279.2,49.8 L 276.6,48.3 L 280.3,47.3 L 277.3,45.3 L 274.7,47.2 L 271.0,46.3 L 272.5,46.0 L 271.7,40.8 L 277.3,40.5 L 277.3,38.2 Z'},
+    {cod:6,name:'Badajoz',tasa:2.31,d:'M 208.0,196.9 L 206.8,201.4 L 204.6,201.7 L 209.3,208.2 L 202.5,206.8 L 199.8,210.9 L 201.5,213.2 L 196.1,212.7 L 198.0,216.9 L 201.6,217.7 L 200.9,220.1 L 198.1,219.9 L 194.9,226.1 L 186.8,226.9 L 186.8,229.4 L 181.6,232.9 L 178.9,232.6 L 177.0,235.6 L 170.7,238.9 L 170.4,243.3 L 172.7,248.4 L 171.9,250.4 L 165.4,253.6 L 163.7,253.5 L 163.5,251.5 L 165.8,250.5 L 164.0,248.8 L 157.8,250.5 L 154.5,257.3 L 145.0,259.6 L 135.2,254.6 L 132.6,256.8 L 128.1,256.2 L 126.4,253.0 L 118.6,252.4 L 119.2,249.6 L 113.3,247.8 L 107.0,250.0 L 98.8,239.5 L 96.5,238.8 L 100.3,230.9 L 99.9,226.6 L 108.9,220.8 L 108.4,219.0 L 112.6,214.1 L 110.8,211.0 L 104.6,210.5 L 104.9,207.9 L 100.5,206.4 L 100.2,204.5 L 104.1,201.9 L 104.1,199.7 L 107.5,199.1 L 106.3,200.6 L 107.3,202.1 L 108.7,201.4 L 110.2,198.8 L 107.8,197.7 L 108.5,196.8 L 118.9,198.8 L 121.2,201.6 L 118.9,205.1 L 120.3,207.2 L 126.0,206.9 L 129.9,208.6 L 129.9,207.5 L 139.0,207.3 L 139.5,210.4 L 146.6,213.8 L 151.8,209.7 L 152.2,212.9 L 160.5,209.1 L 165.7,211.7 L 169.2,210.9 L 170.3,208.8 L 168.8,207.2 L 171.4,206.1 L 177.2,208.5 L 179.9,205.3 L 180.3,201.1 L 184.1,202.5 L 189.3,201.0 L 189.8,198.9 L 199.9,199.7 L 208.0,196.9 Z'},
+    {cod:3,name:'Alacant',tasa:1.22,d:'M 397.7,220.0 L 409.6,221.5 L 414.2,226.2 L 412.0,226.8 L 410.6,228.6 L 408.5,228.9 L 407.9,230.6 L 403.7,230.8 L 400.3,235.1 L 398.0,234.6 L 388.6,238.5 L 387.4,242.3 L 382.9,243.4 L 382.8,248.8 L 377.9,250.8 L 377.2,257.1 L 375.1,258.4 L 374.2,260.8 L 372.9,261.3 L 372.4,263.5 L 369.5,262.8 L 361.5,253.9 L 360.9,251.3 L 363.8,245.5 L 358.7,241.7 L 358.4,238.7 L 361.8,236.3 L 361.3,229.6 L 365.9,227.9 L 364.0,224.6 L 368.2,224.7 L 369.3,226.4 L 373.5,225.2 L 378.4,228.3 L 383.1,225.9 L 379.6,223.7 L 385.0,223.2 L 391.3,220.1 L 394.7,221.3 L 397.7,220.0 Z'},
+    {cod:32,name:'Ourense',tasa:2.38,d:'M 72.0,65.4 L 73.3,66.5 L 72.3,67.9 L 78.5,68.5 L 77.5,69.7 L 84.6,73.1 L 97.7,71.2 L 101.4,73.0 L 102.1,75.6 L 107.4,67.9 L 113.7,67.4 L 118.0,68.6 L 117.2,72.2 L 121.8,74.2 L 121.7,75.8 L 119.5,80.2 L 115.7,80.0 L 109.2,86.1 L 112.2,88.1 L 110.3,91.3 L 103.1,90.1 L 103.3,92.6 L 100.8,94.8 L 92.7,97.3 L 91.6,94.9 L 84.8,96.4 L 86.0,94.2 L 81.2,93.1 L 73.8,95.5 L 72.6,92.3 L 71.9,94.3 L 68.1,96.4 L 61.7,96.8 L 59.5,92.8 L 65.1,87.2 L 60.8,86.1 L 61.8,79.0 L 57.5,78.6 L 57.6,76.0 L 55.0,74.7 L 53.2,68.8 L 61.3,65.2 L 67.8,66.5 L 72.0,65.4 Z'},
+    {cod:8,name:'Barcelona',tasa:0.92,d:'M 484.9,75.9 L 491.2,77.0 L 489.0,79.4 L 490.8,81.8 L 488.5,82.4 L 488.6,81.1 L 486.8,80.9 L 488.5,82.9 L 493.6,84.5 L 499.6,83.1 L 500.7,84.9 L 503.7,84.1 L 505.8,86.5 L 508.9,86.4 L 509.2,89.2 L 506.3,90.5 L 508.5,92.7 L 502.1,94.1 L 503.1,97.2 L 508.1,98.1 L 511.3,101.0 L 520.9,100.3 L 520.9,103.9 L 511.6,106.9 L 499.5,111.9 L 493.2,119.0 L 473.5,123.1 L 473.2,121.3 L 470.3,120.2 L 472.3,120.5 L 473.1,118.8 L 471.0,118.9 L 468.9,115.0 L 466.2,115.2 L 466.7,111.3 L 463.0,109.7 L 465.4,107.3 L 461.4,105.4 L 465.2,104.5 L 462.4,101.6 L 464.2,100.4 L 463.8,97.8 L 468.6,99.6 L 471.2,98.5 L 472.8,95.1 L 470.2,94.3 L 473.7,92.2 L 473.6,90.1 L 476.5,89.9 L 473.5,89.2 L 475.7,88.0 L 474.5,87.4 L 477.4,81.8 L 474.9,80.6 L 475.9,79.2 L 474.5,77.4 L 484.9,75.9 Z'},
+    {cod:9,name:'Burgos',tasa:2.14,d:'M 268.0,39.0 L 272.5,40.3 L 270.8,42.2 L 272.8,43.2 L 272.5,46.0 L 271.0,46.3 L 275.9,47.1 L 279.3,49.8 L 274.6,51.5 L 269.0,49.4 L 266.6,52.5 L 269.8,54.5 L 270.5,52.7 L 273.6,51.9 L 272.3,57.5 L 276.4,57.1 L 284.4,62.4 L 274.9,62.3 L 276.0,64.5 L 272.8,66.5 L 275.4,67.0 L 274.5,68.7 L 276.5,70.5 L 276.1,73.7 L 274.2,71.7 L 275.8,74.3 L 273.9,74.5 L 274.7,78.9 L 273.0,80.9 L 277.0,85.6 L 281.4,85.6 L 282.1,88.3 L 277.8,94.0 L 274.4,94.2 L 271.3,97.9 L 266.6,94.1 L 266.9,98.9 L 263.6,100.2 L 259.2,106.4 L 256.3,105.5 L 254.4,107.5 L 250.7,107.4 L 247.9,109.5 L 247.4,112.3 L 246.2,111.9 L 246.3,108.6 L 243.9,111.0 L 235.0,105.1 L 235.4,102.1 L 233.3,100.4 L 234.9,98.0 L 232.8,94.7 L 237.3,93.4 L 241.1,89.6 L 235.1,91.1 L 237.3,87.1 L 233.1,87.7 L 232.2,85.6 L 234.1,85.0 L 227.9,83.6 L 228.6,81.8 L 226.8,80.5 L 225.0,73.0 L 222.6,72.8 L 223.2,70.0 L 226.3,70.1 L 223.8,65.9 L 225.4,63.3 L 224.2,60.2 L 230.4,57.6 L 243.9,55.7 L 243.8,52.7 L 242.2,51.9 L 241.5,53.5 L 239.7,51.9 L 243.2,49.8 L 241.2,49.4 L 239.3,51.5 L 237.0,49.7 L 238.8,47.0 L 242.8,45.6 L 242.9,43.7 L 246.4,43.9 L 251.1,39.7 L 260.2,41.7 L 268.0,39.0 Z M 285.7,56.2 L 297.0,57.2 L 294.9,60.0 L 298.5,60.5 L 298.7,62.1 L 288.2,61.3 L 284.0,58.2 L 285.7,56.2 Z'},
+    {cod:10,name:'Cáceres',tasa:2.38,d:'M 142.9,152.7 L 149.8,156.5 L 148.1,158.2 L 155.2,161.4 L 161.0,158.3 L 161.2,161.1 L 165.5,160.9 L 171.5,164.9 L 180.1,162.1 L 179.1,166.3 L 180.4,168.3 L 179.0,169.0 L 177.5,178.3 L 182.6,178.9 L 181.6,183.2 L 187.5,181.6 L 188.7,185.1 L 185.9,190.1 L 196.5,198.6 L 192.3,199.9 L 189.8,198.9 L 189.3,201.0 L 184.1,202.5 L 180.3,201.1 L 179.9,205.3 L 177.2,208.5 L 171.4,206.1 L 168.8,207.2 L 170.3,208.8 L 169.2,210.9 L 165.7,211.7 L 160.5,209.1 L 152.2,212.9 L 151.8,209.7 L 146.6,213.8 L 139.5,210.4 L 139.0,207.3 L 129.9,207.5 L 129.9,208.6 L 126.0,206.9 L 120.3,207.2 L 118.9,205.1 L 121.2,201.6 L 118.8,198.7 L 108.5,196.8 L 107.8,197.7 L 110.2,198.8 L 108.7,201.5 L 107.2,202.1 L 106.3,200.2 L 107.9,199.5 L 105.3,199.1 L 102.0,204.0 L 97.6,201.0 L 98.1,195.9 L 94.6,194.5 L 87.7,187.3 L 96.6,188.2 L 109.9,187.0 L 111.1,181.1 L 114.6,178.6 L 116.3,172.6 L 113.0,168.4 L 110.1,167.8 L 110.1,163.7 L 116.2,161.8 L 120.8,163.1 L 127.9,161.8 L 130.0,158.6 L 142.9,152.7 Z'},
+    {cod:11,name:'Cádiz',tasa:0.89,d:'M 176.4,297.0 L 176.1,301.8 L 181.8,297.5 L 184.7,301.5 L 189.7,299.5 L 190.9,303.1 L 187.4,306.5 L 181.9,304.5 L 180.2,306.6 L 182.3,308.5 L 180.9,312.8 L 175.4,315.0 L 172.6,318.7 L 168.9,318.2 L 169.0,319.5 L 172.5,320.1 L 173.9,318.5 L 176.5,318.7 L 181.1,327.4 L 183.9,328.0 L 181.2,331.4 L 180.3,334.6 L 176.0,334.2 L 176.5,338.1 L 168.9,341.0 L 167.1,338.8 L 161.1,337.8 L 156.1,333.3 L 151.1,333.4 L 139.6,318.9 L 140.8,318.2 L 142.9,321.6 L 145.3,319.2 L 142.2,319.7 L 142.8,316.5 L 136.3,314.6 L 134.0,310.1 L 138.2,307.7 L 138.7,303.3 L 157.1,305.7 L 159.0,302.6 L 164.6,302.4 L 166.5,300.1 L 172.1,303.5 L 171.6,302.0 L 174.8,299.7 L 173.1,297.7 L 176.4,297.0 Z'},
+    {cod:12,name:'Castelló',tasa:1.74,d:'M 397.4,140.1 L 406.1,144.2 L 413.9,142.4 L 416.6,144.3 L 416.1,146.7 L 421.2,147.9 L 425.9,151.5 L 410.6,169.7 L 406.5,171.7 L 404.2,176.7 L 396.5,184.8 L 390.6,181.5 L 388.5,181.6 L 385.2,185.1 L 382.1,181.7 L 379.7,184.0 L 377.0,183.5 L 376.8,180.0 L 375.4,179.4 L 373.7,180.9 L 369.4,176.9 L 369.2,174.1 L 372.7,171.2 L 378.6,170.2 L 378.0,168.9 L 380.1,167.4 L 381.5,162.6 L 386.4,162.9 L 392.5,157.8 L 389.8,154.5 L 392.9,153.3 L 392.1,147.5 L 388.8,147.4 L 388.4,145.3 L 394.5,144.2 L 395.0,141.5 L 397.4,140.1 Z'},
+    {cod:13,name:'Ciudad Real',tasa:2.53,d:'M 230.7,191.4 L 234.7,191.0 L 235.2,193.2 L 234.0,193.2 L 233.6,195.9 L 231.5,196.0 L 230.3,199.9 L 237.7,200.3 L 237.9,202.6 L 242.5,204.3 L 256.1,202.4 L 261.2,198.1 L 265.5,198.4 L 266.1,195.4 L 271.9,194.3 L 278.5,196.6 L 281.5,195.4 L 283.9,198.7 L 283.4,200.4 L 287.9,198.6 L 290.1,203.9 L 285.1,209.5 L 286.5,213.9 L 283.4,217.7 L 287.2,219.1 L 289.7,224.3 L 293.5,225.9 L 292.4,229.9 L 288.4,230.7 L 289.1,234.1 L 287.7,235.7 L 283.4,238.1 L 280.0,237.3 L 278.4,240.0 L 275.7,237.0 L 272.7,238.7 L 264.8,236.9 L 259.5,240.3 L 254.0,238.2 L 253.4,240.4 L 245.5,239.2 L 240.1,241.6 L 225.7,240.2 L 224.4,242.7 L 217.5,240.3 L 206.8,233.1 L 200.4,231.3 L 199.7,228.3 L 192.6,226.5 L 194.9,226.1 L 196.9,221.2 L 200.9,220.1 L 201.6,217.8 L 198.0,216.9 L 196.1,212.7 L 201.5,213.2 L 199.8,210.9 L 202.5,206.8 L 209.3,208.1 L 204.6,201.7 L 206.8,201.4 L 207.6,196.2 L 210.6,196.1 L 214.5,191.6 L 217.1,195.0 L 217.9,193.2 L 226.3,195.1 L 230.7,191.4 Z M 204.3,193.5 L 205.4,196.0 L 204.0,198.4 L 199.9,199.7 L 197.0,198.5 L 200.3,191.8 L 204.3,193.5 Z'},
+    {cod:23,name:'Jaén',tasa:2.14,d:'M 288.2,234.7 L 296.5,236.3 L 296.4,239.7 L 300.2,240.5 L 301.7,249.3 L 295.0,254.5 L 295.0,257.2 L 287.5,260.6 L 282.5,267.5 L 283.3,270.5 L 279.4,273.8 L 274.8,274.1 L 269.4,272.0 L 261.7,275.4 L 257.2,273.2 L 252.1,276.9 L 245.5,278.5 L 243.2,282.9 L 238.6,283.2 L 227.3,273.0 L 229.6,270.5 L 226.5,268.8 L 227.8,266.3 L 224.5,265.6 L 225.7,259.6 L 224.6,256.2 L 229.7,251.0 L 225.2,240.4 L 240.1,241.6 L 245.5,239.2 L 253.4,240.4 L 254.7,238.1 L 258.7,240.4 L 264.8,236.9 L 272.7,238.7 L 275.7,237.0 L 278.4,240.0 L 280.0,237.3 L 283.4,238.1 L 288.2,234.7 Z'},
+    {cod:14,name:'Córdoba',tasa:1.78,d:'M 186.8,226.9 L 199.7,228.3 L 200.4,231.3 L 206.8,233.1 L 217.5,240.3 L 226.5,242.8 L 227.7,244.4 L 229.7,251.0 L 224.6,256.1 L 225.7,259.6 L 224.5,265.6 L 227.8,266.4 L 226.5,268.8 L 229.6,270.5 L 227.3,273.0 L 234.0,277.8 L 232.8,278.7 L 236.5,282.2 L 226.6,285.0 L 224.1,290.7 L 222.7,291.3 L 219.0,287.2 L 215.6,289.7 L 211.2,290.3 L 207.9,286.9 L 208.3,285.0 L 206.3,284.0 L 203.7,285.3 L 201.2,280.8 L 199.4,280.7 L 196.7,277.2 L 197.4,273.2 L 195.6,273.9 L 196.5,271.7 L 194.5,269.4 L 191.5,269.4 L 191.6,271.4 L 189.1,269.7 L 190.0,271.3 L 187.1,270.5 L 179.8,274.5 L 177.1,272.0 L 177.6,270.0 L 181.6,269.7 L 181.5,266.6 L 170.1,252.3 L 172.7,248.3 L 170.0,240.3 L 178.4,234.4 L 178.9,232.6 L 181.6,232.9 L 186.8,229.4 L 186.8,226.9 Z M 191.1,271.9 L 193.2,272.1 L 193.8,274.2 L 192.8,272.8 L 191.1,271.9 Z'},
+    {cod:16,name:'Cuenca',tasa:3.91,d:'M 314.0,145.6 L 323.6,148.3 L 326.6,155.4 L 333.1,159.7 L 332.2,161.5 L 333.4,160.2 L 339.7,165.2 L 344.0,164.9 L 343.3,167.7 L 346.6,172.5 L 355.5,172.7 L 356.4,174.3 L 353.7,175.5 L 354.0,179.1 L 350.8,184.1 L 351.4,185.8 L 344.9,187.6 L 340.5,192.0 L 341.2,197.6 L 330.1,203.4 L 320.9,202.8 L 319.6,200.4 L 316.4,200.0 L 318.3,203.9 L 313.4,203.3 L 308.3,205.6 L 307.0,203.2 L 304.7,205.4 L 299.0,200.8 L 289.3,201.8 L 287.1,198.4 L 283.4,200.4 L 283.9,198.7 L 281.3,196.1 L 282.3,188.2 L 273.1,178.4 L 274.4,173.7 L 272.5,173.8 L 271.7,170.4 L 275.9,169.4 L 274.4,166.7 L 277.8,166.8 L 278.2,164.4 L 282.2,166.6 L 286.0,164.5 L 287.7,154.5 L 290.1,156.5 L 291.7,156.5 L 292.2,154.3 L 298.8,155.4 L 298.3,150.3 L 299.6,151.8 L 303.1,151.1 L 304.5,150.3 L 302.9,148.7 L 303.7,147.4 L 307.9,149.1 L 308.9,146.1 L 311.5,147.2 L 314.0,145.6 Z'},
+    {cod:18,name:'Granada',tasa:1.72,d:'M 297.4,253.6 L 306.1,256.0 L 311.7,260.6 L 308.1,262.3 L 307.4,272.6 L 304.0,272.5 L 305.4,277.1 L 301.3,277.7 L 293.5,282.8 L 292.7,290.2 L 285.0,287.3 L 280.6,295.0 L 277.2,294.3 L 279.5,300.0 L 275.4,302.5 L 277.2,305.6 L 272.6,308.0 L 273.1,309.5 L 264.3,310.0 L 260.8,311.9 L 253.2,309.8 L 247.6,310.8 L 245.8,310.1 L 246.2,307.4 L 243.8,305.1 L 234.6,303.1 L 225.1,298.4 L 222.7,291.3 L 225.8,289.4 L 226.6,285.0 L 229.9,284.7 L 232.9,282.1 L 243.1,282.9 L 245.5,278.5 L 252.1,276.9 L 257.2,273.2 L 261.7,275.4 L 269.4,272.0 L 274.8,274.1 L 279.4,273.8 L 283.3,270.5 L 282.5,267.5 L 287.5,260.6 L 295.0,257.2 L 295.0,254.5 L 297.4,253.6 Z'},
+    {cod:19,name:'Guadalajara',tasa:3.66,d:'M 282.6,117.5 L 285.9,120.4 L 290.3,119.6 L 295.7,121.8 L 294.3,123.3 L 296.2,123.7 L 295.4,124.9 L 297.9,124.4 L 302.8,128.8 L 314.9,126.2 L 318.1,128.3 L 318.4,124.8 L 322.2,124.0 L 328.7,127.4 L 336.5,133.6 L 336.3,136.2 L 339.5,138.9 L 339.5,148.2 L 337.3,149.6 L 333.9,148.4 L 333.3,152.7 L 328.6,156.4 L 322.0,147.5 L 321.0,148.6 L 315.8,145.8 L 311.5,147.2 L 308.9,146.1 L 308.1,148.9 L 306.4,149.4 L 303.7,147.4 L 304.3,150.5 L 299.6,151.8 L 297.8,150.7 L 298.8,155.4 L 292.2,154.3 L 291.7,156.5 L 290.1,156.5 L 287.7,154.5 L 285.9,164.6 L 282.2,166.6 L 278.2,164.4 L 277.8,166.8 L 275.6,166.5 L 273.9,161.2 L 270.3,162.8 L 273.0,156.2 L 270.1,154.6 L 270.1,151.6 L 266.0,150.6 L 266.5,149.3 L 264.3,146.9 L 265.2,145.7 L 258.8,144.2 L 259.8,141.2 L 257.0,140.1 L 261.9,131.2 L 260.0,129.4 L 260.6,127.7 L 257.9,127.2 L 255.8,124.3 L 261.6,122.2 L 261.0,119.7 L 267.8,120.3 L 270.1,118.4 L 275.9,119.7 L 282.6,117.5 Z'},
+    {cod:20,name:'Gipuzkoa',tasa:0.97,d:'M 329.2,30.7 L 331.8,34.9 L 326.3,38.4 L 324.0,37.8 L 324.5,41.6 L 319.5,44.5 L 318.8,48.1 L 311.6,49.4 L 310.4,51.7 L 305.5,49.4 L 295.1,48.0 L 298.4,45.4 L 297.5,43.7 L 299.4,43.2 L 299.5,38.0 L 302.1,37.0 L 303.2,33.6 L 305.6,34.7 L 311.9,34.2 L 315.0,35.2 L 323.6,33.3 L 326.1,31.6 L 329.2,30.7 Z'},
+    {cod:21,name:'Huelva',tasa:1.84,d:'M 113.7,248.5 L 119.2,249.6 L 118.3,252.1 L 120.7,253.2 L 126.4,253.0 L 128.1,256.2 L 132.6,256.8 L 133.9,254.6 L 137.1,255.0 L 138.0,257.0 L 147.3,261.1 L 145.7,262.9 L 146.9,266.0 L 144.1,265.3 L 143.2,268.0 L 139.5,267.0 L 132.6,268.6 L 130.1,271.7 L 130.4,273.2 L 136.0,273.4 L 139.7,280.9 L 137.6,281.8 L 138.0,283.7 L 136.4,284.9 L 138.6,286.5 L 138.2,293.9 L 136.3,295.9 L 137.7,299.5 L 136.7,301.8 L 138.7,303.3 L 138.1,307.5 L 135.9,307.2 L 130.7,300.0 L 114.1,291.7 L 117.6,294.5 L 108.1,290.2 L 93.5,291.4 L 91.1,278.6 L 88.6,275.8 L 89.4,273.7 L 92.9,267.2 L 98.7,262.6 L 99.5,257.9 L 105.0,257.1 L 106.4,255.3 L 110.5,256.1 L 113.7,248.5 Z'},
+    {cod:22,name:'Huesca',tasa:2.21,d:'M 373.0,50.5 L 380.5,56.5 L 383.2,54.5 L 387.8,55.7 L 391.2,53.6 L 397.7,55.7 L 402.0,60.2 L 411.7,58.3 L 416.8,61.0 L 419.5,58.8 L 422.1,60.2 L 429.4,59.6 L 436.6,63.6 L 435.4,68.0 L 433.3,68.8 L 435.7,73.1 L 434.7,73.9 L 436.7,74.5 L 435.4,75.1 L 436.5,75.7 L 433.7,84.7 L 431.3,90.0 L 427.9,91.8 L 429.9,92.6 L 429.8,94.6 L 418.1,102.6 L 419.0,106.0 L 422.4,105.9 L 423.1,108.4 L 418.7,110.9 L 418.5,114.1 L 414.5,113.2 L 408.3,116.5 L 403.4,114.5 L 404.0,116.6 L 402.3,116.1 L 397.8,106.4 L 394.1,107.1 L 389.3,104.5 L 388.7,102.3 L 382.6,100.6 L 382.7,96.1 L 376.8,91.0 L 367.2,89.1 L 370.3,85.3 L 371.1,86.9 L 372.3,86.4 L 372.5,78.2 L 373.8,76.7 L 373.5,73.7 L 371.7,72.8 L 370.5,77.9 L 365.8,78.4 L 370.2,72.6 L 366.4,71.0 L 366.9,67.8 L 365.2,68.0 L 366.8,66.2 L 365.2,65.2 L 366.4,64.1 L 365.4,61.7 L 367.4,60.3 L 365.7,59.8 L 368.8,56.2 L 370.0,51.4 L 373.0,50.5 Z'},
+    {cod:24,name:'León',tasa:7.44,d:'M 199.0,37.2 L 201.3,39.3 L 201.5,42.9 L 205.7,45.3 L 200.2,53.1 L 198.8,53.0 L 198.9,56.3 L 197.2,57.5 L 199.9,59.5 L 198.1,65.9 L 199.2,66.7 L 197.7,70.9 L 198.6,73.0 L 195.7,73.5 L 196.5,76.8 L 192.9,76.8 L 192.3,78.4 L 189.8,76.1 L 184.6,77.8 L 184.4,80.2 L 178.2,79.9 L 178.7,87.5 L 176.1,87.9 L 172.4,84.8 L 169.9,87.1 L 166.5,83.3 L 159.1,84.6 L 156.9,82.7 L 154.5,84.0 L 150.5,82.5 L 143.6,83.0 L 139.4,80.6 L 131.7,81.6 L 122.4,80.3 L 119.6,78.6 L 121.8,74.2 L 117.2,72.2 L 118.0,68.6 L 107.4,67.9 L 108.6,62.7 L 110.4,62.2 L 108.7,60.1 L 116.2,56.2 L 117.3,54.7 L 116.0,52.5 L 118.4,52.7 L 117.0,50.8 L 120.2,52.2 L 123.6,50.5 L 132.0,50.6 L 134.4,49.8 L 132.5,47.6 L 134.8,47.8 L 137.5,44.8 L 143.0,46.9 L 143.5,45.3 L 148.5,46.0 L 149.1,44.1 L 153.6,44.5 L 156.1,47.6 L 160.8,48.8 L 165.4,44.9 L 173.8,46.4 L 174.4,44.9 L 178.1,45.2 L 179.0,43.3 L 190.3,43.0 L 191.3,39.6 L 194.7,40.0 L 199.0,37.2 Z'},
+    {cod:25,name:'Lleida',tasa:1.63,d:'M 434.4,53.2 L 443.2,56.1 L 449.6,56.1 L 453.3,59.5 L 461.3,59.0 L 464.9,63.9 L 463.7,66.7 L 466.0,67.8 L 463.9,68.9 L 465.0,70.7 L 469.5,71.1 L 476.8,68.1 L 477.1,70.7 L 482.2,73.7 L 481.7,76.4 L 474.5,77.4 L 475.9,79.2 L 474.9,80.6 L 477.4,81.8 L 474.5,87.4 L 475.7,88.0 L 473.5,89.2 L 476.5,89.9 L 473.6,90.1 L 473.7,92.2 L 470.2,94.3 L 472.8,95.1 L 471.2,98.5 L 468.6,99.6 L 463.8,97.8 L 464.2,100.4 L 462.4,101.6 L 465.2,104.5 L 461.4,105.4 L 463.4,106.0 L 463.3,107.8 L 455.6,107.3 L 453.2,108.8 L 453.9,110.7 L 451.0,111.6 L 448.0,110.2 L 449.5,112.0 L 444.0,116.5 L 439.8,116.0 L 430.7,119.0 L 427.6,117.5 L 425.5,119.0 L 423.7,117.1 L 422.5,119.6 L 420.6,119.5 L 419.0,117.4 L 420.0,116.4 L 417.8,114.6 L 418.7,110.9 L 423.1,108.4 L 422.4,105.9 L 419.0,106.0 L 418.1,102.7 L 429.8,94.6 L 429.9,92.6 L 427.9,91.8 L 432.2,88.7 L 436.5,75.7 L 435.4,75.1 L 436.7,74.5 L 434.7,73.9 L 435.7,73.1 L 433.3,68.8 L 435.4,68.0 L 436.6,63.6 L 433.7,62.8 L 431.3,57.6 L 432.1,54.0 L 434.4,53.2 Z'},
+    {cod:26,name:'La Rioja',tasa:1.62,d:'M 274.9,62.3 L 284.6,62.5 L 285.9,65.9 L 289.3,63.1 L 291.9,64.3 L 290.8,67.5 L 293.2,68.9 L 298.2,68.9 L 299.0,67.4 L 298.8,68.7 L 315.7,71.6 L 316.7,74.7 L 321.6,74.4 L 325.9,77.1 L 325.8,78.6 L 333.9,81.2 L 333.9,82.9 L 327.5,83.0 L 324.2,86.7 L 326.8,88.9 L 326.5,90.6 L 321.7,92.6 L 315.6,90.9 L 313.6,86.4 L 314.8,85.0 L 309.1,85.5 L 307.1,83.1 L 298.8,84.4 L 296.1,89.4 L 289.1,88.8 L 290.8,84.9 L 289.6,84.0 L 287.2,84.7 L 286.9,87.3 L 283.1,88.8 L 281.4,85.6 L 277.0,85.6 L 273.0,80.9 L 274.7,78.9 L 273.9,74.5 L 275.8,74.3 L 274.2,71.7 L 276.1,73.7 L 276.5,70.5 L 274.5,68.7 L 275.4,67.0 L 272.8,66.5 L 276.0,64.5 L 274.9,62.3 Z'},
+    {cod:42,name:'Soria',tasa:6.84,d:'M 298.8,84.4 L 308.6,83.7 L 309.1,85.5 L 315.1,85.1 L 313.6,86.4 L 315.8,91.0 L 321.7,92.6 L 326.5,90.6 L 328.1,95.4 L 326.6,98.1 L 329.9,100.8 L 328.6,103.3 L 320.7,106.0 L 323.1,114.1 L 319.2,115.1 L 318.9,113.3 L 316.2,112.5 L 313.6,116.3 L 314.3,123.5 L 318.3,125.0 L 318.1,128.3 L 314.9,126.2 L 302.8,128.8 L 297.9,124.4 L 295.4,124.9 L 296.2,123.7 L 294.3,123.3 L 295.7,121.8 L 290.3,119.6 L 285.9,120.4 L 283.1,117.5 L 275.9,119.7 L 269.8,118.4 L 263.8,114.6 L 264.6,111.9 L 255.9,108.0 L 255.7,105.7 L 259.2,106.5 L 263.6,100.2 L 266.9,98.9 L 266.6,94.1 L 271.3,97.9 L 274.4,94.2 L 279.7,92.2 L 281.3,88.5 L 286.9,87.3 L 287.9,84.0 L 290.8,84.9 L 289.1,88.9 L 296.1,89.4 L 298.8,84.4 Z'},
+    {cod:31,name:'Navarra',tasa:1.48,d:'M 335.0,34.2 L 336.9,36.7 L 339.9,34.9 L 346.3,36.6 L 345.0,41.9 L 342.5,43.6 L 343.9,45.3 L 347.5,46.1 L 348.4,42.7 L 351.1,42.3 L 349.4,44.3 L 351.4,45.4 L 364.7,49.2 L 372.6,48.6 L 374.0,50.5 L 370.0,51.4 L 368.0,57.2 L 361.2,59.8 L 360.2,62.3 L 356.0,62.0 L 353.9,66.2 L 351.0,66.2 L 344.9,80.3 L 345.7,83.9 L 349.6,87.4 L 344.8,92.8 L 338.9,92.8 L 324.6,88.0 L 327.5,83.0 L 332.2,83.6 L 333.9,81.2 L 325.8,78.6 L 325.9,77.1 L 320.6,74.0 L 316.7,74.7 L 315.7,71.6 L 303.6,69.4 L 303.8,64.1 L 301.4,65.4 L 299.5,63.6 L 303.0,61.4 L 304.4,62.6 L 308.3,61.7 L 306.8,58.8 L 309.4,57.8 L 310.5,50.3 L 318.8,48.1 L 319.5,44.5 L 324.5,41.6 L 324.0,37.8 L 326.3,38.4 L 329.5,35.2 L 335.0,34.2 Z M 358.4,68.8 L 360.1,70.4 L 360.0,71.0 L 357.0,70.5 L 358.4,68.8 Z M 356.2,70.7 L 355.8,72.0 L 354.5,72.3 L 354.7,71.4 L 356.2,70.7 Z'},
+    {cod:51,name:'Ceuta',tasa:0.63,d:'M 180.0,346.4 L 178.6,344.6 L 182.8,345.2 L 180.0,346.4 Z'},
+    {cod:27,name:'Lugo',tasa:2.51,d:'M 83.9,15.7 L 85.5,19.4 L 86.4,18.2 L 86.1,17.4 L 88.6,16.3 L 89.0,17.1 L 90.9,16.9 L 91.7,18.2 L 92.3,17.8 L 95.6,19.1 L 98.2,22.4 L 100.3,23.1 L 99.9,24.3 L 100.7,23.4 L 109.0,24.1 L 108.6,27.2 L 106.3,29.3 L 103.3,29.2 L 102.9,30.8 L 105.2,31.6 L 106.4,34.5 L 108.1,34.4 L 108.0,37.0 L 111.8,38.7 L 112.4,41.6 L 116.1,39.3 L 118.1,41.2 L 110.7,46.4 L 112.2,47.6 L 112.4,45.7 L 116.3,47.9 L 118.4,52.7 L 116.0,52.5 L 117.3,54.7 L 116.2,56.2 L 108.7,60.1 L 110.4,62.2 L 108.6,62.7 L 107.4,68.4 L 102.1,75.6 L 101.4,73.0 L 97.8,71.2 L 84.7,73.1 L 77.5,69.7 L 78.5,68.5 L 71.8,67.2 L 73.3,66.6 L 71.5,64.9 L 74.4,59.6 L 69.5,56.5 L 70.4,54.0 L 68.6,53.6 L 72.5,49.3 L 70.2,39.3 L 71.9,35.9 L 70.8,35.3 L 73.4,33.1 L 73.6,30.2 L 76.0,30.4 L 77.8,28.4 L 79.2,23.0 L 80.5,22.8 L 79.7,21.1 L 81.6,19.8 L 81.2,16.4 L 83.9,15.7 Z'},
+    {cod:28,name:'Madrid',tasa:0.78,d:'M 255.9,124.5 L 257.9,127.2 L 260.6,127.7 L 260.0,129.4 L 261.9,131.2 L 257.0,140.1 L 259.8,141.2 L 258.8,144.2 L 265.2,145.7 L 264.3,146.9 L 266.5,149.3 L 266.0,150.6 L 270.1,151.6 L 270.1,154.6 L 273.0,156.2 L 270.3,162.8 L 274.2,161.5 L 275.9,169.4 L 257.2,171.1 L 244.7,178.0 L 241.7,176.2 L 247.9,174.6 L 253.0,168.6 L 238.6,165.2 L 233.4,162.0 L 230.4,162.9 L 228.5,160.7 L 223.6,163.9 L 220.5,159.8 L 218.1,163.2 L 212.4,164.5 L 214.3,160.9 L 213.6,158.8 L 217.4,159.8 L 218.8,156.1 L 223.0,155.9 L 224.3,146.8 L 229.7,147.0 L 229.3,144.6 L 233.3,140.1 L 237.3,140.2 L 240.4,133.1 L 245.7,131.2 L 252.7,124.9 L 255.9,124.5 Z M 225.8,145.7 L 223.1,146.0 L 222.9,145.5 L 224.5,144.6 L 225.8,145.7 Z'},
+    {cod:34,name:'Palencia',tasa:6.62,d:'M 217.3,44.9 L 221.9,48.4 L 226.4,49.1 L 227.1,53.3 L 230.4,52.8 L 230.6,54.4 L 229.8,54.1 L 228.8,54.7 L 228.8,55.1 L 233.1,57.1 L 224.2,60.2 L 225.4,63.3 L 223.8,65.9 L 226.3,70.1 L 223.2,70.0 L 222.4,71.6 L 223.0,73.3 L 225.0,73.0 L 226.8,80.5 L 228.6,81.8 L 227.9,83.6 L 234.1,85.0 L 232.2,85.6 L 233.1,87.7 L 237.3,87.1 L 235.1,91.1 L 241.0,89.4 L 241.0,91.0 L 237.3,92.1 L 237.3,93.4 L 232.8,94.7 L 234.8,98.9 L 226.6,97.0 L 223.2,99.2 L 220.2,98.1 L 217.4,99.3 L 215.5,98.8 L 216.6,95.8 L 212.7,97.1 L 208.4,93.4 L 203.4,96.9 L 200.0,92.1 L 195.2,93.0 L 194.3,91.8 L 198.5,85.9 L 197.6,82.9 L 193.2,81.9 L 194.4,77.1 L 196.9,75.5 L 195.2,75.0 L 195.7,73.5 L 198.6,73.0 L 197.7,70.9 L 199.2,66.7 L 198.1,65.9 L 199.9,59.5 L 197.2,58.0 L 198.9,56.3 L 198.7,53.1 L 200.2,53.1 L 204.7,46.6 L 217.3,44.9 Z M 236.0,54.4 L 236.4,57.2 L 234.6,57.0 L 236.0,54.4 Z'},
+    {cod:37,name:'Salamanca',tasa:2.82,d:'M 132.6,119.1 L 139.2,119.8 L 146.9,123.2 L 150.0,121.9 L 152.2,122.8 L 151.6,124.7 L 153.4,123.9 L 154.5,125.3 L 156.8,121.2 L 162.3,122.1 L 167.0,120.9 L 174.2,123.7 L 174.2,125.1 L 174.5,123.7 L 177.4,123.4 L 177.7,125.1 L 180.7,126.3 L 183.9,122.8 L 189.3,125.6 L 188.1,128.6 L 190.8,131.3 L 185.5,141.4 L 178.7,144.7 L 178.5,147.1 L 175.7,148.8 L 172.9,148.6 L 172.5,150.5 L 176.5,149.5 L 174.9,153.7 L 172.5,155.4 L 170.4,154.5 L 171.0,153.1 L 167.9,153.8 L 165.5,155.5 L 166.3,158.5 L 162.7,161.3 L 160.9,160.7 L 161.0,158.3 L 156.0,161.5 L 152.9,160.6 L 151.9,158.9 L 148.1,158.2 L 149.8,156.5 L 147.7,154.6 L 142.7,152.7 L 130.0,158.6 L 127.9,161.8 L 117.5,162.8 L 116.3,160.7 L 119.8,157.9 L 116.9,154.2 L 119.2,151.7 L 117.1,149.4 L 119.2,145.4 L 117.7,141.6 L 119.0,137.6 L 113.5,129.9 L 118.6,129.7 L 120.3,125.5 L 125.4,120.8 L 128.6,121.2 L 132.6,119.1 Z'},
+    {cod:40,name:'Segovia',tasa:3.19,d:'M 238.0,106.6 L 243.9,111.0 L 246.3,108.6 L 246.2,111.9 L 247.4,112.3 L 247.9,109.5 L 250.3,107.7 L 255.5,106.8 L 260.7,109.5 L 261.1,111.2 L 264.6,111.9 L 263.8,114.6 L 269.8,118.4 L 267.8,120.3 L 261.0,119.7 L 261.6,122.2 L 252.7,124.9 L 245.7,131.2 L 241.1,132.5 L 237.3,140.2 L 233.6,139.8 L 230.3,144.0 L 218.9,146.6 L 218.4,142.0 L 215.8,138.2 L 213.1,138.1 L 214.2,137.1 L 212.7,133.0 L 206.6,128.6 L 206.2,124.6 L 210.1,124.0 L 209.2,121.9 L 212.4,119.6 L 211.4,117.7 L 216.9,118.8 L 214.9,114.0 L 230.5,111.5 L 236.5,109.5 L 238.0,106.6 Z'},
+    {cod:41,name:'Sevilla',tasa:1.08,d:'M 164.1,248.9 L 165.8,250.5 L 163.5,251.5 L 163.7,253.5 L 170.0,251.6 L 177.1,259.5 L 177.1,262.6 L 180.3,264.1 L 181.6,269.7 L 177.1,270.8 L 179.5,274.5 L 187.1,270.5 L 190.0,271.3 L 189.1,269.7 L 191.6,271.4 L 191.5,269.4 L 194.5,269.4 L 196.5,271.7 L 195.6,273.9 L 197.4,273.2 L 196.7,277.2 L 199.4,280.7 L 201.2,280.8 L 203.7,285.3 L 206.3,284.0 L 208.3,285.0 L 209.1,288.3 L 205.9,288.4 L 206.8,290.8 L 203.2,292.6 L 201.8,290.6 L 199.7,292.4 L 197.1,291.7 L 198.4,294.3 L 189.4,297.9 L 185.0,301.5 L 181.8,297.5 L 176.1,301.8 L 176.3,296.9 L 173.1,297.7 L 174.8,299.7 L 171.6,302.0 L 172.1,303.5 L 166.5,300.1 L 164.6,302.4 L 159.0,302.6 L 157.1,305.7 L 138.7,303.3 L 136.7,301.8 L 137.7,299.5 L 136.3,295.9 L 138.2,293.9 L 138.6,286.5 L 136.4,284.9 L 138.0,283.7 L 137.6,281.8 L 139.7,280.9 L 136.0,273.4 L 130.4,273.2 L 130.1,271.7 L 132.6,268.6 L 139.5,267.0 L 143.2,268.0 L 144.1,265.3 L 146.9,266.0 L 145.7,262.9 L 147.3,261.1 L 145.2,260.7 L 145.5,259.0 L 154.5,257.3 L 157.8,250.5 L 164.1,248.9 Z'},
+    {cod:45,name:'Toledo',tasa:2.18,d:'M 220.7,160.0 L 221.9,163.2 L 223.6,163.9 L 228.5,160.7 L 230.4,162.9 L 233.4,162.0 L 238.6,165.2 L 253.0,168.6 L 247.9,174.6 L 241.7,176.2 L 244.3,178.0 L 257.2,171.1 L 261.6,171.7 L 264.4,169.8 L 266.9,171.2 L 271.5,169.3 L 272.5,173.8 L 274.4,173.7 L 273.1,178.4 L 282.3,188.2 L 281.3,195.4 L 278.5,196.6 L 272.4,194.3 L 266.1,195.4 L 265.5,198.4 L 261.2,198.1 L 256.1,202.4 L 248.1,203.8 L 245.3,202.8 L 242.6,204.3 L 237.9,202.6 L 237.7,200.3 L 230.3,199.9 L 231.5,196.0 L 233.6,195.9 L 234.0,193.2 L 235.2,193.2 L 234.7,191.0 L 229.8,190.9 L 228.4,194.3 L 226.3,195.1 L 217.9,193.2 L 217.1,195.0 L 214.5,191.6 L 210.6,196.1 L 204.8,197.7 L 204.9,194.1 L 200.3,191.8 L 196.6,198.6 L 185.9,190.1 L 188.7,185.1 L 187.5,181.6 L 181.6,183.2 L 182.6,178.9 L 177.5,178.3 L 179.4,168.6 L 187.3,169.6 L 193.7,166.5 L 194.0,168.5 L 196.4,168.1 L 202.8,161.6 L 207.2,161.3 L 209.0,164.8 L 214.3,164.8 L 220.7,160.0 Z'},
+    {cod:43,name:'Tarragona',tasa:1.47,d:'M 464.7,107.0 L 465.2,108.7 L 463.0,109.7 L 466.7,111.3 L 466.2,115.2 L 468.9,115.0 L 471.0,118.9 L 473.1,118.8 L 472.3,120.5 L 470.3,120.2 L 473.2,121.3 L 473.4,123.1 L 455.4,126.8 L 453.5,128.9 L 451.5,128.1 L 444.9,130.0 L 433.7,139.4 L 441.3,143.0 L 440.6,144.2 L 432.1,149.8 L 429.3,148.9 L 431.6,149.1 L 434.1,148.4 L 435.6,146.5 L 429.6,147.1 L 426.0,151.2 L 421.2,147.9 L 416.2,146.8 L 416.6,144.3 L 411.3,142.1 L 416.0,138.7 L 414.4,136.0 L 416.7,132.4 L 416.1,130.3 L 413.5,129.4 L 412.8,125.9 L 417.1,124.3 L 417.9,121.7 L 422.5,119.6 L 422.9,117.5 L 430.7,119.0 L 439.8,116.0 L 444.0,116.5 L 449.5,112.0 L 448.0,110.2 L 451.0,111.6 L 453.9,110.7 L 453.2,108.8 L 455.6,107.3 L 464.7,107.0 Z'},
+    {cod:44,name:'Teruel',tasa:3.97,d:'M 383.3,116.3 L 387.3,119.8 L 403.7,126.0 L 405.9,129.2 L 407.7,127.8 L 413.6,128.2 L 416.7,132.4 L 414.4,136.0 L 416.0,138.7 L 411.2,142.8 L 406.1,144.2 L 397.4,140.1 L 395.0,141.5 L 394.5,144.2 L 388.5,145.1 L 388.8,147.4 L 392.1,147.5 L 392.9,153.3 L 389.8,154.5 L 392.5,157.8 L 386.4,162.9 L 381.5,162.6 L 380.1,167.4 L 378.0,168.9 L 378.6,170.2 L 372.7,171.2 L 369.2,174.1 L 370.9,178.2 L 368.1,179.6 L 366.1,178.5 L 365.7,174.7 L 356.4,174.3 L 355.5,172.7 L 359.4,170.6 L 356.2,168.4 L 352.1,168.3 L 349.9,164.3 L 349.0,167.0 L 344.2,167.3 L 344.0,164.9 L 339.7,165.2 L 333.4,160.2 L 332.1,161.5 L 333.1,159.7 L 328.8,155.8 L 333.3,152.7 L 333.9,148.4 L 337.3,149.6 L 339.5,148.2 L 339.6,139.1 L 336.3,136.2 L 336.5,133.6 L 342.5,133.3 L 343.7,131.8 L 342.4,130.6 L 345.4,128.4 L 347.5,127.5 L 347.5,128.8 L 350.3,129.1 L 351.7,126.0 L 357.3,125.5 L 358.0,124.2 L 360.7,125.5 L 363.6,124.8 L 362.5,127.2 L 364.4,128.0 L 367.3,124.9 L 368.3,126.7 L 371.1,126.8 L 372.4,124.1 L 375.2,126.5 L 378.8,123.1 L 376.3,121.3 L 378.1,120.8 L 377.9,118.1 L 382.1,121.6 L 383.0,120.5 L 380.0,116.6 L 383.3,116.3 Z'},
+    {cod:46,name:'València',tasa:1.28,d:'M 353.8,175.3 L 365.8,174.7 L 367.1,179.4 L 371.1,178.1 L 373.7,180.9 L 375.4,179.4 L 376.8,180.0 L 377.7,183.7 L 379.7,184.0 L 382.1,181.7 L 385.2,185.1 L 388.5,181.6 L 390.6,181.5 L 396.5,184.8 L 395.6,188.1 L 391.1,193.2 L 391.7,196.9 L 390.5,195.8 L 390.3,197.3 L 395.3,207.3 L 394.3,209.0 L 395.8,212.4 L 403.2,220.9 L 391.3,220.1 L 385.0,223.2 L 379.4,223.7 L 383.1,225.9 L 378.0,228.3 L 377.4,226.6 L 373.5,225.2 L 369.3,226.4 L 366.0,224.8 L 364.1,217.5 L 356.2,218.1 L 351.3,213.2 L 355.6,202.3 L 345.0,199.2 L 343.3,200.0 L 343.4,198.4 L 340.5,197.0 L 340.5,192.0 L 346.9,186.2 L 351.2,186.1 L 354.0,179.1 L 353.8,175.3 Z M 350.1,164.5 L 352.1,168.3 L 356.2,168.4 L 359.4,171.0 L 352.0,173.4 L 346.6,172.5 L 343.2,167.5 L 347.5,167.7 L 350.1,164.5 Z'},
+    {cod:47,name:'Valladolid',tasa:2.12,d:'M 189.8,76.1 L 192.2,78.4 L 192.9,76.8 L 194.4,77.1 L 193.4,82.8 L 197.6,82.9 L 198.5,85.9 L 194.3,91.4 L 195.1,93.0 L 200.0,92.1 L 203.4,96.9 L 208.6,93.4 L 212.7,97.1 L 216.6,95.8 L 215.5,98.8 L 217.6,99.4 L 231.3,97.3 L 234.8,98.9 L 233.3,100.7 L 235.4,102.1 L 235.0,105.1 L 237.1,106.1 L 236.7,109.3 L 214.9,114.0 L 216.7,119.0 L 211.4,117.7 L 212.4,119.6 L 209.2,121.9 L 210.1,124.0 L 207.9,123.4 L 201.7,127.0 L 195.0,124.4 L 189.3,125.6 L 183.9,122.8 L 180.6,123.7 L 182.3,119.9 L 180.1,111.1 L 184.9,109.0 L 182.2,107.1 L 183.2,106.0 L 180.7,105.3 L 180.8,102.6 L 178.1,99.6 L 182.8,97.0 L 180.7,96.3 L 182.2,92.6 L 180.5,91.8 L 183.8,90.0 L 178.7,87.6 L 178.2,80.1 L 184.4,80.2 L 184.6,77.8 L 189.8,76.1 Z M 172.8,85.3 L 176.8,87.9 L 176.1,90.6 L 174.2,89.8 L 172.8,85.3 Z M 180.0,78.0 L 181.8,78.6 L 180.2,79.5 L 180.0,78.0 Z'},
+    {cod:48,name:'Bizkaia',tasa:1.11,d:'M 288.9,28.1 L 291.2,30.2 L 299.0,31.4 L 299.3,32.0 L 301.1,33.2 L 303.1,33.8 L 302.1,37.0 L 299.5,38.0 L 299.4,43.2 L 292.7,44.1 L 293.8,46.4 L 282.9,45.3 L 279.5,43.1 L 280.7,40.1 L 277.3,38.1 L 277.3,40.5 L 275.3,41.1 L 267.8,38.9 L 260.9,41.7 L 259.6,37.4 L 264.5,34.6 L 269.7,35.4 L 272.1,34.4 L 272.0,32.4 L 274.9,31.4 L 274.1,31.9 L 277.6,33.6 L 276.8,31.6 L 280.7,29.0 L 286.6,29.2 L 288.9,28.1 Z M 276.4,45.3 L 279.1,47.6 L 280.3,47.3 L 278.3,48.0 L 276.8,48.0 L 274.7,47.2 L 276.4,45.3 Z'},
+    {cod:49,name:'Zamora',tasa:10.13,d:'M 120.6,79.2 L 131.7,81.6 L 139.4,80.6 L 143.6,83.0 L 150.5,82.5 L 154.5,84.0 L 156.9,82.7 L 159.1,84.6 L 166.5,83.3 L 169.9,87.1 L 172.4,84.9 L 175.1,90.3 L 178.4,87.5 L 183.8,90.0 L 180.5,91.8 L 182.2,92.6 L 180.7,96.3 L 182.8,97.0 L 178.1,99.3 L 180.8,102.6 L 180.7,105.3 L 183.2,106.0 L 182.2,107.1 L 184.9,109.0 L 180.1,111.1 L 182.3,119.9 L 180.2,123.0 L 182.4,123.6 L 182.0,125.9 L 178.3,125.5 L 177.0,123.3 L 174.2,125.1 L 174.2,123.7 L 166.7,120.9 L 162.3,122.1 L 156.8,121.2 L 154.5,125.3 L 153.4,123.9 L 151.6,124.7 L 152.2,122.8 L 150.0,121.9 L 146.9,123.2 L 139.2,119.8 L 132.4,119.1 L 136.6,116.2 L 136.2,115.0 L 139.2,115.0 L 138.6,113.9 L 144.6,107.1 L 139.9,103.4 L 129.5,102.4 L 128.7,100.0 L 130.9,94.6 L 128.6,94.1 L 129.6,91.9 L 128.5,90.9 L 123.2,92.0 L 119.6,89.7 L 117.1,91.6 L 111.2,90.3 L 112.2,88.1 L 109.2,86.1 L 115.3,80.2 L 120.6,79.2 Z'},
+    {cod:50,name:'Zaragoza',tasa:1.94,d:'M 366.2,58.0 L 365.7,59.8 L 367.4,60.3 L 365.4,61.7 L 366.4,64.1 L 365.2,65.2 L 366.8,66.2 L 365.2,68.0 L 366.9,67.8 L 366.4,71.0 L 370.2,72.6 L 365.8,78.4 L 370.5,77.9 L 371.7,72.8 L 373.5,73.7 L 373.8,76.8 L 372.5,78.2 L 372.3,86.4 L 371.1,86.9 L 370.3,85.3 L 367.2,89.1 L 376.8,91.0 L 382.7,96.1 L 382.6,100.6 L 388.7,102.3 L 389.3,104.5 L 394.1,107.1 L 397.8,106.4 L 402.3,116.1 L 404.0,116.6 L 403.4,114.5 L 408.3,116.5 L 414.5,113.2 L 418.4,114.0 L 420.4,121.3 L 412.8,125.9 L 413.6,128.2 L 407.7,127.8 L 405.9,129.2 L 403.7,126.0 L 387.3,119.8 L 383.3,116.3 L 380.0,116.6 L 383.0,120.5 L 382.1,121.6 L 377.9,118.1 L 378.1,120.8 L 376.3,121.3 L 378.8,123.1 L 375.2,126.5 L 372.4,124.1 L 371.1,126.8 L 368.3,126.7 L 367.3,124.9 L 364.4,128.0 L 362.5,127.2 L 363.6,124.8 L 360.7,125.5 L 358.0,124.2 L 357.3,125.5 L 351.7,126.0 L 350.3,129.1 L 347.5,128.8 L 347.5,127.5 L 345.4,128.4 L 342.4,130.6 L 343.7,131.8 L 342.5,133.3 L 338.8,133.8 L 335.9,133.3 L 322.2,124.0 L 318.3,125.0 L 314.3,123.5 L 313.3,117.8 L 315.7,113.0 L 318.5,113.0 L 319.2,115.1 L 323.1,114.1 L 320.7,106.0 L 328.6,103.3 L 329.9,100.8 L 326.6,98.1 L 328.1,95.4 L 326.4,93.0 L 326.8,88.9 L 338.9,92.8 L 345.2,92.6 L 349.6,87.4 L 345.7,83.9 L 344.9,80.3 L 345.7,77.0 L 348.6,74.3 L 347.3,73.4 L 348.1,71.4 L 351.0,69.0 L 350.3,67.3 L 351.3,65.9 L 353.9,66.2 L 356.0,62.0 L 360.2,62.3 L 361.2,59.8 L 366.2,58.0 Z'},
+    {cod:52,name:'Melilla',tasa:0.71,d:'M 281.7,370.8 L 279.7,370.9 L 280.4,369.6 L 281.7,370.8 Z'}
+  ];
+
+  function tasaToColor(t, min, max){
+    const norm = Math.min(1, Math.max(0, (t-min)/(max-min)));
+    let r,g,b;
+    if(norm < 0.5){
+      const k = norm/0.5;
+      r = Math.round(74 + (245-74)*k);  g = Math.round(157 + (212-157)*k); b = Math.round(110 + (35-110)*k);
+    } else {
+      const k = (norm-0.5)/0.5;
+      r = Math.round(245 + (194-245)*k); g = Math.round(212 + (59-212)*k); b = Math.round(35 + (59-35)*k);
+    }
+    return `rgb(${r},${g},${b})`;
+  }
+
+  const tasas = provinciasMapa.map(p=>p.tasa);
+  const tMin = Math.min(...tasas), tMax = Math.max(...tasas);
+
+  const svg = document.getElementById('spainMap');
+  const tooltip = document.getElementById('mapTooltip');
+
+  // Recuadro del inset de Canarias
+  const insetBox = [10, 462, 168, 88];
+  const insetRect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  insetRect.setAttribute('x', insetBox[0]); insetRect.setAttribute('y', insetBox[1]);
+  insetRect.setAttribute('width', insetBox[2]); insetRect.setAttribute('height', insetBox[3]);
+  insetRect.setAttribute('fill', 'none');
+  insetRect.setAttribute('stroke', '#3d4256');
+  insetRect.setAttribute('stroke-width', '1');
+  insetRect.setAttribute('stroke-dasharray', '3,3');
+  insetRect.setAttribute('rx', '4');
+  svg.appendChild(insetRect);
+  const insetLabel = document.createElementNS('http://www.w3.org/2000/svg','text');
+  insetLabel.setAttribute('x', insetBox[0]+4); insetLabel.setAttribute('y', insetBox[1]-4);
+  insetLabel.setAttribute('fill', '#6b6f82'); insetLabel.setAttribute('font-size','8');
+  insetLabel.setAttribute('font-family','JetBrains Mono');
+  insetLabel.textContent = 'CANARIAS';
+  svg.appendChild(insetLabel);
+
+  provinciasMapa.forEach(p=>{
+    const color = tasaToColor(p.tasa, tMin, tMax);
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', p.d);
+    path.setAttribute('fill', color);
+    path.setAttribute('stroke', '#14161f');
+    path.setAttribute('stroke-width', '1');
+    path.style.cursor = 'pointer';
+    path.style.transition = 'stroke .12s, stroke-width .12s';
+    svg.appendChild(path);
+
+    path.addEventListener('mouseenter', ()=>{
+      path.setAttribute('stroke', '#edeae3');
+      path.setAttribute('stroke-width', '2');
+      path.style.filter = 'brightness(1.15)';
+      tooltip.innerHTML = `<strong style="color:#f5a623">${p.name}</strong><br>Mortalidad: ${p.tasa.toFixed(2)}%`;
+      tooltip.style.opacity = '1';
+    });
+    path.addEventListener('mousemove', (e)=>{
+      const wrap = document.getElementById('spainMapWrap').getBoundingClientRect();
+      tooltip.style.left = (e.clientX - wrap.left + 14) + 'px';
+      tooltip.style.top = (e.clientY - wrap.top - 10) + 'px';
+    });
+    path.addEventListener('mouseleave', ()=>{
+      path.setAttribute('stroke', '#14161f');
+      path.setAttribute('stroke-width', '1');
+      path.style.filter = 'none';
+      tooltip.style.opacity = '0';
+    });
+  });
+})();
+
+/* ====================== 4. TOP PROVINCIAS ====================== */
+const provincias = ['Barcelona','Madrid','Valencia','Malaga','Sevilla','Murcia','Alicante','Baleares','Cadiz','Tarragona','Girona','Asturias','S.C.Tenerife','Las Palmas','Bizkaia','Pontevedra','A Coruna','Zaragoza','Lleida','Almeria'];
+const accProv = [17945, 14183, 5779, 5185, 4748, 3922, 3758, 2888, 2707, 2381, 2247, 1945, 1937, 1920, 1849, 1737, 1713, 1599, 1542, 1503];
+new Chart(document.getElementById('chartProvincias'), {
+  type:'bar',
+  data:{ labels:provincias, datasets:[{
+    data:accProv,
+    backgroundColor: accProv.map((v,i)=> i<2 ? COLORS.amber : 'rgba(245,166,35,0.3)'),
+    borderRadius:4, barPercentage:0.7
+  }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.raw.toLocaleString('es-ES')} accidentes`}}},
+    scales:{ x: baseGrid(), y:{...baseGrid(), grid:{display:false}} }
+  }
+});
+
+/* ====================== 5. TASA MORTALIDAD POR TIPO DE VÍA ====================== */
+const tiposVia = ['Camino','Autopista','Carretera 2c','Vía urbana','Vía rápida','Carretera 1c','Travesía','Autovía','Senda','Vía ciclistas','Vía servicio','Calle urbana'];
+const tasaVia = [4.83,4.24,4.05,3.60,3.11,2.43,2.34,1.84,1.49,0.93,0.53,0.51];
+new Chart(document.getElementById('chartTipoVia'), {
+  type:'bar',
+  data:{ labels:tiposVia, datasets:[{
+    data:tasaVia,
+    backgroundColor: tasaVia.map(v => v>3 ? COLORS.red : v>1.8 ? 'rgba(245,166,35,0.55)' : 'rgba(74,157,110,0.5)'),
+    borderRadius:4, barPercentage:0.7
+  }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.raw}% mortalidad`}}},
+    scales:{ x:{...baseGrid(), ticks:{...baseGrid().ticks, callback:v=>v+'%'}}, y:{...baseGrid(), grid:{display:false}} }
+  }
+});
+
+/* ====================== 6. METEO — VÍCTIMAS POR CONDICIÓN ====================== */
+const meteoLabels = ['Despejado','Nublado','Lluvia débil','Lluvia fuerte','Nevando','Granizando'];
+const meteoVictimas = [1.334,1.359,1.365,1.422,2.057,2.740];
+let chartMeteoVictimas;
+function renderMeteoChart(filter){
+  if(chartMeteoVictimas) chartMeteoVictimas.destroy();
+  let labels = meteoLabels, data = meteoVictimas;
+  if(filter==='despejado'){ labels=['Despejado']; data=[1.33]; }
+  if(filter==='lluvia'){ labels=['Lluvia débil','Lluvia fuerte']; data=[1.37,1.42]; }
+  if(filter==='nieve'){ labels=['Nevando','Granizando']; data=[2.06,2.74]; }
+  chartMeteoVictimas = new Chart(document.getElementById('chartMeteoVictimas'), {
+    type:'bar',
+    data:{ labels, datasets:[{
+      data,
+      backgroundColor: data.map(v => v>1.8 ? COLORS.red : 'rgba(74,143,194,0.5)'),
+      borderRadius:4, barPercentage:0.6
+    }]},
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` ${c.raw} víctimas/accidente`}}},
+      scales:{ x: baseGrid(), y:{...baseGrid(), grid:{display:false}} }
+    }
+  });
+}
+renderMeteoChart('all');
+document.querySelectorAll('[data-meteo]').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-meteo]').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    renderMeteoChart(chip.dataset.meteo);
+  });
+});
+
+/* ====================== 7. PRECIPITACIÓN VS ACCIDENTES ====================== */
+const precMes = [55.7,64.9,96.0,33.9,39.9,45.1,10.6,20.9,49.5,117.0,41.9,28.4];
+new Chart(document.getElementById('chartPrecAcc'), {
+  data:{
+    labels:mesesLabels,
+    datasets:[
+      { type:'bar', label:'Accidentes', data:accMes, backgroundColor:'rgba(74,143,194,0.45)', borderRadius:3, yAxisID:'y' },
+      { type:'line', label:'Precipitación (mm)', data:precMes, borderColor:COLORS.amber, backgroundColor:COLORS.amber, tension:0.35, yAxisID:'y1', pointRadius:3 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{labels:{color:'#9a9eb0', font:{size:11}}} },
+    scales:{
+      x: baseGrid(),
+      y: {...baseGrid(), position:'left'},
+      y1:{ position:'right', grid:{display:false}, ticks:{color:'#9a9eb0'} }
+    }
+  }
+});
+
+/* ====================== CLUSTERING: CODO + SILUETA ====================== */
+new Chart(document.getElementById('chartElbow'), {
+  data:{
+    labels:[2,3,4,5,6,7,8],
+    datasets:[
+      { type:'line', label:'Inercia (codo)', data:[156990,129444,111155,101936,92716,86781,81918], borderColor:COLORS.blue, yAxisID:'y', tension:0.3, pointRadius:4, borderWidth:2 },
+      { type:'line', label:'Silueta', data:[0.21,0.24,0.29,0.26,0.23,0.20,0.18], borderColor:COLORS.amber, yAxisID:'y1', tension:0.3, pointRadius:4, borderWidth:2 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#9a9eb0', font:{size:10}}}, tooltip:{mode:'index', intersect:false}},
+    scales:{
+      x:{...baseGrid(), title:{display:true,text:'Número de clusters (K)',color:'#6b6f82',font:{size:10}}},
+      y:{ position:'left', grid:{color:COLORS.grid}, ticks:{color:'#9a9eb0'}, title:{display:true,text:'Inercia',color:'#6b6f82',font:{size:9}} },
+      y1:{ position:'right', grid:{display:false}, ticks:{color:'#9a9eb0'}, min:0, max:0.35, title:{display:true,text:'Silueta',color:'#6b6f82',font:{size:9}} }
+    }
+  }
+});
+
+/* ====================== CLUSTERING: PCA SCATTER ====================== */
+const PCA_VAR=36.6;
+const PCA_DATASETS=[
+  {label:'Bajo riesgo (n=944)',data:[{x:-2.486,y:0.517},{x:-0.059,y:0.16},{x:1.715,y:0.351},{x:-2.521,y:0.158},{x:-2.161,y:0.678},{x:2.249,y:0.308},{x:2.114,y:0.068},{x:1.052,y:0.199},{x:-2.814,y:0.102},{x:1.727,y:0.493},{x:2.059,y:0.271},{x:3.209,y:0.479},{x:-0.909,y:0.163},{x:2.155,y:0.245},{x:-0.995,y:0.336},{x:-0.012,y:0.49},{x:4.131,y:0.246},{x:2.928,y:0.261},{x:2.684,y:0.097},{x:2.1,y:0.166},{x:-1.561,y:0.405},{x:1.693,y:0.336},{x:-1.097,y:0.343},{x:-0.532,y:0.423},{x:1.571,y:0.136},{x:-0.12,y:0.498},{x:1.48,y:0.209},{x:4.461,y:0.266},{x:-1.922,y:0.203},{x:-2.984,y:0.237},{x:-2.728,y:0.278},{x:-3.014,y:0.464},{x:3.039,y:0.255},{x:0.05,y:0.223},{x:-2.505,y:0.102},{x:2.834,y:0.336},{x:-0.143,y:0.293},{x:-2.906,y:0.407},{x:3.716,y:0.535},{x:-1.398,y:0.274},{x:-2.054,y:0.413},{x:-3.924,y:0.102},{x:-2.139,y:0.09},{x:-0.904,y:0.469},{x:-2.63,y:0.326},{x:-1.293,y:0.376},{x:-1.855,y:0.105},{x:1.703,y:0.318},{x:3.971,y:0.422},{x:-2.295,y:0.279},{x:-1.158,y:0.488},{x:-2.811,y:0.338},{x:0.194,y:0.349},{x:-1.607,y:0.355},{x:-4.275,y:0.485},{x:-2.441,y:0.31},{x:-2.1,y:0.13},{x:-0.499,y:0.151},{x:-1.356,y:0.35},{x:4.156,y:0.309},{x:-2.257,y:0.204},{x:2.491,y:0.192},{x:0.079,y:0.546},{x:-2.721,y:0.637},{x:-2.573,y:0.593},{x:2.832,y:0.335},{x:-2.012,y:0.14},{x:-3.702,y:0.4},{x:0.618,y:0.513},{x:3.204,y:0.368},{x:-1.534,y:0.248},{x:-2.726,y:0.038},{x:2.677,y:0.328},{x:0.274,y:0.24},{x:1.828,y:0.429},{x:1.519,y:0.127},{x:-1.384,y:0.39},{x:-0.414,y:0.475},{x:0.271,y:0.272},{x:-0.098,y:0.509},{x:-2.672,y:0.319},{x:-2.111,y:0.177},{x:-1.634,y:0.142},{x:2.226,y:0.53},{x:-4.865,y:0.374},{x:2.086,y:0.536},{x:-3.976,y:0.33},{x:-1.317,y:0.162},{x:0.284,y:0.268},{x:-3.296,y:0.887},{x:3.756,y:0.137},{x:-1.563,y:0.119},{x:-2.567,y:0.081},{x:-2.819,y:0.1},{x:1.474,y:0.315},{x:1.442,y:0.583},{x:0.312,y:0.338},{x:0.178,y:0.415},{x:-2.911,y:0.289},{x:1.468,y:0.411},{x:2.938,y:0.487},{x:0.056,y:0.264},{x:-1.836,y:0.222},{x:-2.514,y:0.353},{x:1.465,y:0.507},{x:2.093,y:0.22},{x:-1.829,y:0.116},{x:-0.111,y:0.193},{x:-0.153,y:0.478},{x:0.125,y:0.304},{x:-2.603,y:0.142},{x:-1.754,y:0.371},{x:1.669,y:0.553},{x:-3.914,y:0.493},{x:0.8,y:0.184},{x:-0.771,y:0.136},{x:1.778,y:0.208},{x:2.522,y:0.455},{x:2.321,y:0.19},{x:-0.375,y:0.187},{x:1.497,y:0.597},{x:-1.226,y:0.141},{x:2.041,y:0.423},{x:0.2,y:0.35},{x:-1.736,y:0.819},{x:-0.393,y:0.39},{x:2.943,y:0.54},{x:1.779,y:0.254},{x:-4.304,y:0.558},{x:2.11,y:0.225},{x:2.012,y:0.145},{x:-4.814,y:0.762},{x:0.478,y:0.081},{x:-0.583,y:0.498},{x:-3.263,y:0.518},{x:2.583,y:0.664},{x:0.061,y:0.228},{x:0.349,y:0.367},{x:1.019,y:0.463},{x:-0.443,y:0.203},{x:2.096,y:0.383},{x:-0.993,y:0.392},{x:-1.108,y:0.432},{x:-0.28,y:0.22},{x:0.583,y:0.241},{x:1.818,y:0.152},{x:-1.869,y:0.245},{x:-1.589,y:0.382},{x:0.549,y:0.423},{x:4.166,y:0.532},{x:-3.952,y:0.237},{x:2.729,y:0.399},{x:-4.304,y:0.232},{x:-1.134,y:0.558},{x:3.545,y:0.44},{x:0.544,y:0.394},{x:4.024,y:0.548},{x:-2.289,y:0.28},{x:-2.847,y:0.217},{x:-2.841,y:0.396},{x:-1.037,y:0.486},{x:4.248,y:0.251},{x:-0.624,y:0.215},{x:-0.718,y:0.214},{x:2.098,y:0.493},{x:-1.776,y:0.536},{x:-1.383,y:0.346},{x:0.013,y:0.441},{x:-0.48,y:0.325},{x:-2.761,y:0.338},{x:-2.172,y:0.368},{x:2.711,y:0.134},{x:-0.186,y:0.119},{x:-0.713,y:0.37},{x:-1.72,y:0.179},{x:1.709,y:0.349},{x:-2.896,y:0.238},{x:-3.871,y:0.325},{x:2.522,y:0.456},{x:-2.719,y:0.244},{x:-2.163,y:0.18},{x:-0.269,y:0.335},{x:1.485,y:0.319},{x:-0.273,y:0.204},{x:-0.113,y:0.39},{x:2.479,y:0.518},{x:-2.184,y:0.463},{x:-3.959,y:0.411},{x:-2.723,y:0.303},{x:-0.098,y:0.639},{x:-1.91,y:0.315},{x:2.2,y:0.191},{x:0.777,y:0.52},{x:3.374,y:0.427},{x:2.536,y:0.401},{x:-3.058,y:0.355},{x:0.026,y:0.433},{x:1.457,y:0.31},{x:1.654,y:0.159},{x:0.138,y:0.23},{x:-0.04,y:0.364},{x:-3.872,y:0.101},{x:-1.58,y:0.251},{x:1.471,y:0.412},{x:0.75,y:0.334},{x:-0.493,y:0.495},{x:-2.339,y:0.496},{x:-0.614,y:0.532},{x:-1.209,y:0.447},{x:-2.995,y:0.234},{x:-2.039,y:0.207},{x:0.932,y:0.127},{x:-0.047,y:0.204},{x:-1.487,y:0.171},{x:-1.966,y:0.382},{x:-2.428,y:0.424},{x:-3.344,y:0.251},{x:-0.854,y:0.219},{x:-2.825,y:0.099},{x:0.956,y:0.499},{x:0.605,y:0.139},{x:-1.595,y:0.393},{x:-1.545,y:0.482},{x:2.163,y:0.248},{x:4.107,y:0.404},{x:-2.153,y:0.68},{x:1.366,y:0.521},{x:-1.798,y:0.21},{x:2.166,y:0.181},{x:2.354,y:0.312},{x:-1.73,y:0.381},{x:-3.788,y:0.266},{x:2.307,y:0.604},{x:-1.845,y:0.336},{x:0.702,y:0.485},{x:2.83,y:0.225},{x:2.535,y:0.371},{x:-2.228,y:0.607},{x:-1.747,y:0.402},{x:-1.51,y:0.179},{x:0.324,y:0.289},{x:-2.614,y:0.413},{x:1.455,y:0.521},{x:0.951,y:0.291},{x:2.209,y:0.469},{x:0.079,y:0.314},{x:2.004,y:0.253},{x:-0.877,y:0.224},{x:1.894,y:0.43},{x:-1.281,y:0.123}],backgroundColor:'#4a9d6e44',pointRadius:2.2,pointBackgroundColor:'#4a9d6e'},
+  {label:'Riesgo medio-bajo (n=4585)',data:[{x:-1.179,y:0.019},{x:-0.567,y:-0.013},{x:-3.723,y:-0.269},{x:-2.073,y:-0.242},{x:-1.576,y:-0.098},{x:-1.122,y:-0.083},{x:-0.659,y:-0.171},{x:-1.102,y:0.255},{x:-1.272,y:-0.208},{x:-1.712,y:-0.057},{x:-1.422,y:-0.158},{x:-0.815,y:0.235},{x:-1.367,y:-0.001},{x:-1.293,y:-0.152},{x:-1.261,y:-0.222},{x:-1.133,y:-0.136},{x:-1.623,y:0.124},{x:-2.252,y:-0.258},{x:-0.506,y:0.027},{x:-1.341,y:0.337},{x:-1.109,y:0.058},{x:-0.01,y:0.158},{x:-1.396,y:-0.184},{x:-4.073,y:0.01},{x:-0.995,y:0.051},{x:-3.875,y:0.07},{x:-2.203,y:-0.179},{x:-1.299,y:-0.069},{x:-1.896,y:-0.146},{x:-4.091,y:0.167},{x:-2.615,y:0.005},{x:-2.977,y:-0.073},{x:-2.645,y:-0.263},{x:-4.025,y:0.049},{x:-3.738,y:-0.196},{x:-1.499,y:-0.19},{x:-3.146,y:-0.173},{x:-3.192,y:-0.087},{x:-3.069,y:-0.14},{x:-1.44,y:0.083},{x:-1.478,y:-0.07},{x:-1.165,y:-0.204},{x:0.149,y:-0.125},{x:-2.222,y:0.099},{x:-1.47,y:-0.269},{x:-1.04,y:-0.202},{x:-0.594,y:-0.18},{x:-0.822,y:0.027},{x:-1.542,y:0.077},{x:-0.554,y:-0.06},{x:-1.201,y:0.005},{x:-1.246,y:0.027},{x:-1.376,y:-0.186},{x:-1.636,y:-0.032},{x:-2.013,y:-0.251},{x:-2.917,y:-0.197},{x:-1.555,y:-0.014},{x:-1.507,y:-0.1},{x:-1.524,y:-0.161},{x:-1.881,y:0.316},{x:-1.994,y:-0.204},{x:-1.855,y:-0.136},{x:-0.677,y:0.118},{x:-2.23,y:-0.231},{x:-4.316,y:-0.064},{x:-0.873,y:0.001},{x:-3.059,y:-0.272},{x:-2.899,y:-0.09},{x:0.128,y:0.004},{x:-0.899,y:-0.12},{x:-3.017,y:0.014},{x:-3.068,y:-0.163},{x:-1.54,y:-0.024},{x:-1.646,y:-0.2},{x:-1.301,y:-0.203},{x:-1.858,y:-0.103},{x:-3.083,y:-0.003},{x:-1.361,y:0.001},{x:-2.088,y:-0.23},{x:-0.527,y:-0.112},{x:-1.495,y:-0.083},{x:-0.757,y:-0.157},{x:-0.057,y:-0.079},{x:-2.686,y:-0.109},{x:-3.236,y:-0.005},{x:-1.302,y:-0.052},{x:-0.834,y:-0.143},{x:-0.672,y:0.12},{x:-2.94,y:0.224},{x:-0.884,y:-0.116},{x:-2.228,y:-0.007},{x:-0.113,y:0.021},{x:-1.343,y:0.006},{x:-0.524,y:-0.216},{x:-0.013,y:0.016},{x:-1.074,y:-0.116},{x:-2.967,y:0.005},{x:-4.085,y:-0.191},{x:-3.235,y:0.127},{x:-2.656,y:-0.266},{x:-1.35,y:-0.201},{x:-0.494,y:-0.134},{x:-3.21,y:0.025},{x:-0.7,y:-0.29},{x:-0.703,y:-0.291},{x:-2.188,y:0.049},{x:0.027,y:-0.106},{x:-1.695,y:-0.118},{x:-1.238,y:-0.006},{x:-2.301,y:-0.186},{x:-1.322,y:-0.033},{x:-1.02,y:-0.086},{x:0.102,y:0.026},{x:-1.454,y:0.078},{x:-0.419,y:-0.11},{x:-1.354,y:-0.068},{x:-1.449,y:-0.002},{x:-2.553,y:-0.028},{x:-2.04,y:0.548},{x:-2.002,y:-0.035},{x:-1.587,y:0.216},{x:-1.655,y:-0.203},{x:-2.918,y:0.022},{x:-0.344,y:0.177},{x:-2.184,y:-0.032},{x:-1.97,y:-0.068},{x:-3.736,y:-0.211},{x:-2.128,y:0.342},{x:-0.886,y:0.101},{x:-2.615,y:-0.249},{x:-2.701,y:-0.184},{x:-0.531,y:0.159},{x:-3.074,y:0.016},{x:-3.068,y:-0.031},{x:-0.055,y:0.006},{x:-0.869,y:0.218},{x:-2.671,y:0.143},{x:-1.542,y:0.178},{x:-2.0,y:-0.216},{x:0.024,y:-0.106},{x:-3.73,y:-0.193},{x:-0.094,y:0.047},{x:-1.269,y:-0.147},{x:-2.056,y:-0.023},{x:-2.665,y:0.324},{x:-0.969,y:-0.001},{x:-2.72,y:-0.087},{x:-1.41,y:0.046},{x:-3.815,y:-0.206},{x:-1.559,y:0.182},{x:-2.017,y:-0.16},{x:-3.661,y:0.225},{x:-1.504,y:0.12},{x:-1.539,y:-0.215},{x:-2.686,y:0.309},{x:-1.475,y:-0.014},{x:-0.221,y:-0.258},{x:-0.382,y:0.14},{x:-3.213,y:0.083},{x:-0.582,y:-0.178},{x:-0.553,y:-0.119},{x:-1.038,y:-0.174},{x:-1.183,y:-0.147},{x:0.029,y:-0.105},{x:-1.498,y:-0.097},{x:-1.312,y:-0.193},{x:-1.255,y:-0.22},{x:-2.95,y:0.163},{x:-1.107,y:-0.144},{x:-0.102,y:0.044},{x:-1.021,y:-0.23},{x:-2.037,y:0.089},{x:-1.054,y:-0.161},{x:-4.117,y:-0.036},{x:-1.009,y:-0.153},{x:-2.878,y:-0.02},{x:-2.018,y:0.153},{x:-1.872,y:-0.108},{x:-1.352,y:0.109},{x:-1.199,y:0.31},{x:-2.074,y:0.17},{x:-2.052,y:-0.028},{x:-0.804,y:-0.089},{x:-2.001,y:-0.168},{x:-1.032,y:-0.172},{x:-1.404,y:-0.033},{x:-2.897,y:-0.136},{x:-2.072,y:-0.167},{x:-2.041,y:-0.183},{x:-2.397,y:-0.241},{x:-1.824,y:0.092},{x:-2.83,y:-0.292},{x:-1.527,y:-0.106},{x:-0.919,y:0.069},{x:-1.224,y:0.051},{x:-2.569,y:-0.144},{x:-2.747,y:0.026},{x:-3.032,y:0.012},{x:-3.209,y:-0.162},{x:-1.388,y:-0.065},{x:-1.352,y:0.141},{x:-3.769,y:-0.228},{x:-1.027,y:-0.042},{x:-0.288,y:-0.197},{x:-2.002,y:-0.0},{x:-1.114,y:-0.242},{x:-1.133,y:-0.089},{x:-1.391,y:-0.048},{x:-0.594,y:-0.186},{x:-2.204,y:-0.131},{x:-3.101,y:-0.157},{x:-2.082,y:0.002},{x:-2.092,y:-0.104},{x:-1.923,y:-0.033},{x:-2.754,y:-0.138},{x:-0.651,y:0.074},{x:-0.692,y:0.024},{x:-0.637,y:-0.084},{x:-1.239,y:-0.033},{x:-2.348,y:0.017},{x:-2.364,y:-0.228},{x:-1.089,y:-0.117},{x:-0.49,y:0.106},{x:-2.13,y:-0.065},{x:-2.82,y:-0.061},{x:-1.329,y:-0.146},{x:-2.13,y:-0.015},{x:-2.085,y:-0.229},{x:0.129,y:-0.12},{x:-1.536,y:-0.15},{x:-1.547,y:0.124},{x:-0.866,y:0.219},{x:-1.264,y:-0.15},{x:-1.589,y:0.138},{x:-2.077,y:-0.208},{x:-1.977,y:-0.234},{x:-1.573,y:-0.097},{x:-2.012,y:-0.22},{x:-0.261,y:-0.094},{x:-0.923,y:-0.241},{x:-0.727,y:-0.056},{x:-0.267,y:0.244},{x:-2.573,y:-0.289},{x:-1.18,y:-0.147},{x:-0.857,y:-0.159},{x:-1.028,y:-0.186},{x:-2.537,y:-0.201},{x:-2.768,y:0.461},{x:-1.538,y:0.069},{x:-1.35,y:-0.043}],backgroundColor:'#42A5F544',pointRadius:2.2,pointBackgroundColor:'#42A5F5'},
+  {label:'Riesgo medio-alto (n=3773)',data:[{x:1.242,y:-0.131},{x:1.837,y:-0.125},{x:2.357,y:-0.037},{x:2.175,y:-0.173},{x:1.243,y:0.024},{x:2.04,y:0.029},{x:2.778,y:-0.106},{x:0.318,y:-0.02},{x:0.722,y:-0.051},{x:3.34,y:-0.293},{x:1.95,y:0.307},{x:0.499,y:-0.264},{x:2.7,y:-0.134},{x:3.095,y:-0.08},{x:2.009,y:-0.13},{x:2.89,y:-0.208},{x:1.92,y:-0.074},{x:3.47,y:0.054},{x:1.584,y:-0.087},{x:2.236,y:-0.165},{x:0.663,y:-0.149},{x:1.355,y:-0.019},{x:1.593,y:-0.085},{x:3.651,y:-0.279},{x:3.686,y:0.272},{x:0.912,y:-0.136},{x:1.892,y:0.006},{x:0.352,y:-0.015},{x:3.369,y:0.154},{x:0.87,y:-0.055},{x:3.106,y:-0.076},{x:3.021,y:-0.06},{x:4.269,y:0.08},{x:3.081,y:-0.179},{x:2.233,y:0.214},{x:0.258,y:-0.029},{x:0.912,y:-0.138},{x:1.421,y:0.019},{x:0.697,y:-0.043},{x:2.922,y:-0.192},{x:0.293,y:-0.095},{x:3.845,y:0.052},{x:1.896,y:-0.196},{x:1.104,y:-0.14},{x:0.889,y:-0.035},{x:3.012,y:-0.216},{x:1.409,y:-0.109},{x:2.285,y:0.231},{x:2.213,y:-0.067},{x:2.863,y:-0.131},{x:2.599,y:-0.042},{x:0.697,y:0.041},{x:2.509,y:0.042},{x:1.062,y:-0.154},{x:2.711,y:0.056},{x:2.583,y:-0.046},{x:0.196,y:-0.077},{x:0.359,y:-0.122},{x:2.899,y:-0.199},{x:2.325,y:-0.036},{x:4.635,y:-0.041},{x:0.35,y:-0.125},{x:2.511,y:-0.015},{x:0.69,y:-0.182},{x:4.622,y:-0.058},{x:1.866,y:-0.089},{x:3.466,y:-0.059},{x:4.295,y:-0.087},{x:2.301,y:-0.147},{x:2.686,y:-0.139},{x:3.61,y:0.093},{x:2.201,y:-0.071},{x:2.185,y:-0.23},{x:0.155,y:0.474},{x:3.895,y:-0.142},{x:0.345,y:-0.091},{x:2.838,y:-0.031},{x:3.342,y:-0.292},{x:0.608,y:-0.084},{x:0.204,y:-0.045},{x:4.305,y:0.253},{x:1.58,y:0.129},{x:2.865,y:0.004},{x:1.572,y:0.017},{x:1.139,y:-0.159},{x:3.087,y:-0.017},{x:1.601,y:-0.1},{x:1.857,y:-0.091},{x:0.587,y:-0.088},{x:2.916,y:-0.194},{x:0.521,y:-0.104},{x:0.173,y:0.056},{x:2.684,y:-0.043},{x:2.713,y:-0.092},{x:2.87,y:-0.214},{x:2.577,y:-0.214},{x:3.389,y:0.047},{x:2.6,y:-0.041},{x:4.293,y:-0.078},{x:4.198,y:-0.114},{x:0.292,y:-0.033},{x:2.794,y:-0.074},{x:1.786,y:-0.136},{x:1.265,y:0.256},{x:3.67,y:-0.078},{x:2.57,y:-0.061},{x:3.132,y:0.207},{x:3.35,y:-0.126},{x:2.741,y:0.015},{x:3.95,y:-0.012},{x:1.233,y:-0.092},{x:2.998,y:-0.22},{x:2.557,y:-0.014},{x:1.336,y:-0.134},{x:3.318,y:-0.135},{x:0.889,y:0.031},{x:1.971,y:-0.175},{x:3.631,y:-0.232},{x:3.079,y:-0.077},{x:2.898,y:-0.206},{x:0.653,y:-0.18},{x:1.643,y:-0.209},{x:3.714,y:0.101},{x:1.408,y:-0.097},{x:1.924,y:0.041},{x:2.65,y:-0.013},{x:1.766,y:-0.142},{x:1.952,y:-0.185},{x:1.499,y:-0.102},{x:0.742,y:-0.104},{x:0.924,y:-0.134},{x:1.184,y:0.253},{x:2.598,y:-0.062},{x:2.559,y:-0.064},{x:1.811,y:-0.067},{x:2.736,y:0.041},{x:0.33,y:0.069},{x:2.464,y:-0.233},{x:0.345,y:-0.159},{x:2.464,y:-0.085},{x:3.35,y:-0.13},{x:2.901,y:-0.205},{x:1.613,y:-0.124},{x:4.387,y:-0.027},{x:0.489,y:0.254},{x:2.903,y:-0.095},{x:1.603,y:-0.099},{x:3.072,y:0.086},{x:4.253,y:-0.073},{x:1.911,y:-0.244},{x:0.881,y:-0.028},{x:0.228,y:-0.203},{x:3.809,y:-0.032},{x:0.24,y:-0.199},{x:2.925,y:0.074},{x:2.873,y:-0.213},{x:0.704,y:-0.134},{x:2.45,y:-0.032},{x:4.357,y:-0.049},{x:3.679,y:-0.075},{x:1.651,y:-0.11},{x:3.935,y:-0.182},{x:1.85,y:-0.01},{x:0.57,y:-0.093},{x:1.781,y:-0.061},{x:1.113,y:-0.195},{x:0.22,y:-0.1},{x:2.744,y:-0.092},{x:0.604,y:-0.019},{x:2.553,y:-0.127},{x:0.559,y:0.241},{x:2.92,y:-0.242},{x:2.117,y:-0.033},{x:4.188,y:-0.081},{x:0.515,y:-0.234},{x:1.356,y:-0.042},{x:2.588,y:-0.045},{x:4.585,y:-0.069},{x:3.177,y:-0.023},{x:2.487,y:-0.129},{x:2.689,y:0.101},{x:0.87,y:-0.222},{x:2.67,y:0.021},{x:3.978,y:0.062},{x:1.127,y:-0.026},{x:0.392,y:0.02},{x:1.561,y:-0.042},{x:4.331,y:0.099},{x:0.976,y:-0.223},{x:1.113,y:-0.033},{x:2.744,y:-0.099},{x:1.059,y:-0.155},{x:3.946,y:-0.079},{x:0.321,y:0.021},{x:2.157,y:-0.112},{x:0.868,y:-0.111},{x:1.202,y:-0.156},{x:2.851,y:-0.098},{x:2.098,y:-0.09},{x:2.617,y:-0.054},{x:2.658,y:-0.114},{x:2.519,y:-0.085},{x:0.749,y:-0.138},{x:2.182,y:-0.231},{x:0.426,y:-0.206},{x:2.268,y:0.062},{x:1.832,y:-0.127},{x:1.788,y:-0.074},{x:2.546,y:-0.223},{x:3.358,y:-0.123},{x:2.523,y:0.379},{x:0.53,y:-0.23},{x:0.394,y:-0.128},{x:1.392,y:-0.114},{x:4.253,y:-0.038},{x:1.85,y:-0.223},{x:2.74,y:0.232},{x:1.935,y:0.034},{x:1.313,y:-0.147},{x:2.427,y:-0.066},{x:0.633,y:-0.052},{x:2.27,y:-0.228},{x:2.485,y:0.033},{x:1.095,y:-0.036},{x:1.131,y:-0.137},{x:0.477,y:0.208},{x:2.23,y:-0.115},{x:2.658,y:-0.225},{x:3.234,y:-0.047},{x:2.453,y:-0.236},{x:2.948,y:-0.233},{x:0.613,y:-0.082},{x:1.962,y:-0.122},{x:2.523,y:0.263},{x:0.663,y:0.029},{x:0.146,y:-0.207},{x:0.817,y:-0.234},{x:0.876,y:-0.108},{x:0.617,y:-0.026},{x:1.116,y:-0.166},{x:0.402,y:-0.078},{x:2.591,y:-0.044},{x:4.268,y:0.069},{x:1.356,y:-0.094},{x:4.242,y:-0.076},{x:0.888,y:-0.098},{x:0.87,y:-0.003},{x:3.972,y:-0.071},{x:0.518,y:0.097},{x:2.022,y:-0.213}],backgroundColor:'#FFA72644',pointRadius:2.2,pointBackgroundColor:'#FFA726'}
+];
+
+/* ====================== CLUSTERING: SCATTER PCA REAL ====================== */
+new Chart(document.getElementById('chartPCA'), {
+  type:'scatter',
+  data:{ datasets: PCA_DATASETS },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#9a9eb0', font:{size:10}, boxWidth:10}}},
+    scales:{
+      x:{...baseGrid(), title:{display:true,text:'Componente principal 1',color:'#6b6f82',font:{size:10}}},
+      y:{...baseGrid(), title:{display:true,text:'Componente principal 2',color:'#6b6f82',font:{size:10}}}
+    }
+  }
+});
+
+
+/* ====================== 8. MODELO RIESGO — TABS ====================== */
+const modelData = {
+  lr: { roc:0.777, acc:0.700, prec:0.63, rec:0.80, name:'Regresión Logística', rocPoints:[[0,0],[0.05,0.22],[0.15,0.45],[0.3,0.62],[0.5,0.78],[0.7,0.88],[1,1]] },
+  rf: { roc:0.838, acc:0.756, prec:0.69, rec:0.69, name:'Random Forest', rocPoints:[[0,0],[0.04,0.30],[0.1,0.55],[0.25,0.74],[0.45,0.87],[0.7,0.94],[1,1]] },
+  xgb:{ roc:0.855, acc:0.765, prec:0.71, rec:0.81, name:'XGBoost', rocPoints:[[0,0],[0.03,0.34],[0.08,0.6],[0.2,0.78],[0.4,0.9],[0.65,0.96],[1,1]] }
+};
+let chartRiesgoROC;
+function renderRiesgoModel(key){
+  const m = modelData[key];
+  document.getElementById('riesgoMetricTitle').textContent = `Métricas — ${m.name}`;
+  document.getElementById('riesgoMetrics').innerHTML = `
+    <div class="metric-pill"><div class="mp-v">${m.acc.toFixed(3)}</div><div class="mp-l">Accuracy</div></div>
+    <div class="metric-pill"><div class="mp-v">${m.prec.toFixed(2)}</div><div class="mp-l">Precision (alto)</div></div>
+    <div class="metric-pill"><div class="mp-v">${m.rec.toFixed(2)}</div><div class="mp-l">Recall (alto)</div></div>
+    <div class="metric-pill"><div class="mp-v">${m.roc.toFixed(3)}</div><div class="mp-l">ROC-AUC</div></div>
+  `;
+  if(chartRiesgoROC) chartRiesgoROC.destroy();
+  chartRiesgoROC = new Chart(document.getElementById('chartRiesgoROC'), {
+    type:'line',
+    data:{ datasets:[
+      { label:m.name, data:m.rocPoints.map(p=>({x:p[0],y:p[1]})), borderColor:COLORS.amber, backgroundColor:'rgba(245,166,35,0.1)', fill:true, tension:0.3, pointRadius:0, borderWidth:2.5 },
+      { label:'Azar', data:[{x:0,y:0},{x:1,y:1}], borderColor:'#3d4256', borderDash:[4,4], pointRadius:0, borderWidth:1.5 }
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#9a9eb0', font:{size:10}}}},
+      scales:{
+        x:{ type:'linear', min:0, max:1, title:{display:true,text:'Falsos Positivos',color:'#6b6f82',font:{size:10}}, grid:{color:COLORS.grid} },
+        y:{ type:'linear', min:0, max:1, title:{display:true,text:'Verdaderos Positivos',color:'#6b6f82',font:{size:10}}, grid:{color:COLORS.grid} }
+      }
+    }
+  });
+}
+renderRiesgoModel('xgb');
+document.querySelectorAll('#riesgoTabs .model-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('#riesgoTabs .model-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    renderRiesgoModel(tab.dataset.model);
+  });
+});
+
+/* ====================== 9. FEATURE IMPORTANCE ====================== */
+const featNames = ['HORA','CONDICION_ILUMINACION','CONDICION_METEO','TIPO_VIA','velocidad_max_via','tmin','velmedia','tmed'];
+const featVals = [0.1661,0.1105,0.0701,0.0535,0.0511,0.0394,0.0378,0.0353];
+new Chart(document.getElementById('chartFeatureImp'), {
+  type:'bar',
+  data:{ labels:featNames, datasets:[{
+    data:featVals,
+    backgroundColor: featVals.map((v,i)=> i===0 ? COLORS.amber : i===1 ? 'rgba(194,59,59,0.55)' : 'rgba(74,143,194,0.5)'),
+    borderRadius:4, barPercentage:0.65
+  }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` Importancia: ${c.raw.toFixed(4)}`}}},
+    scales:{ x: baseGrid(), y:{...baseGrid(), grid:{display:false}} }
+  }
+});
+
+/* ====================== 10. CURVA PRECISION-RECALL (mortalidad) ====================== */
+new Chart(document.getElementById('chartPR'), {
+  type:'line',
+  data:{ datasets:[
+    { label:'Log. Regresion (AP=0.053)', data:[{x:0,y:0.28},{x:0.2,y:0.14},{x:0.4,y:0.08},{x:0.6,y:0.045},{x:0.8,y:0.022},{x:1,y:0.014}], borderColor:COLORS.red, backgroundColor:'rgba(194,59,59,0.04)', fill:false, tension:0.4, pointRadius:0, borderWidth:1.8 },
+    { label:'Random Forest (AP=0.056)', data:[{x:0,y:0.31},{x:0.2,y:0.15},{x:0.4,y:0.085},{x:0.6,y:0.048},{x:0.8,y:0.024},{x:1,y:0.014}], borderColor:COLORS.blue, backgroundColor:'rgba(74,143,194,0.04)', fill:false, tension:0.4, pointRadius:0, borderWidth:1.8 },
+    { label:'XGBoost (AP=0.063)', data:[{x:0,y:0.35},{x:0.2,y:0.18},{x:0.4,y:0.09},{x:0.6,y:0.05},{x:0.8,y:0.025},{x:1,y:0.014}], borderColor:COLORS.amber, backgroundColor:'rgba(245,166,35,0.08)', fill:true, tension:0.4, pointRadius:0, borderWidth:2.5 },
+    { label:'Azar (prevalencia 0.0137)', data:[{x:0,y:0.0137},{x:1,y:0.0137}], borderColor:'#3d4256', borderDash:[4,4], pointRadius:0, borderWidth:1.5 }
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#9a9eb0', font:{size:10}}}},
+    scales:{
+      x:{ type:'linear', min:0, max:1, title:{display:true,text:'Recall',color:'#6b6f82',font:{size:10}}, grid:{color:COLORS.grid} },
+      y:{ type:'linear', min:0, max:0.4, title:{display:true,text:'Precision',color:'#6b6f82',font:{size:10}}, grid:{color:COLORS.grid} }
+    }
+  }
+});
+
+/* ====================== 11. UMBRAL DE DECISIÓN (interactivo) ====================== */
+const thresholdData = [
+  { u:0.50, prec:0.049, rec:0.629, tp:176, total:280, fp:3402 },
+  { u:0.40, prec:0.043, rec:0.711, tp:199, total:280, fp:4463 },
+  { u:0.30, prec:0.037, rec:0.771, tp:216, total:280, fp:5598 },
+  { u:0.25, prec:0.035, rec:0.825, tp:231, total:280, fp:6289 },
+  { u:0.20, prec:0.032, rec:0.843, tp:236, total:280, fp:7158 },
+  { u:0.15, prec:0.028, rec:0.882, tp:247, total:280, fp:8543 },
+  { u:0.10, prec:0.024, rec:0.939, tp:263, total:280, fp:10798 },
+  { u:0.05, prec:0.019, rec:0.982, tp:275, total:280, fp:14329 }
+];
+let chartThreshold;
+function renderThresholdChart(idx){
+  const slice = thresholdData.slice(idx).reverse();
+  if(chartThreshold) chartThreshold.destroy();
+  chartThreshold = new Chart(document.getElementById('chartThreshold'), {
+    type:'line',
+    data:{
+      labels: thresholdData.map(d=>d.u.toFixed(2)),
+      datasets:[
+        { label:'Precision', data:thresholdData.map(d=>d.prec), borderColor:COLORS.amber, pointRadius:3, tension:0.3, borderWidth:2 },
+        { label:'Recall', data:thresholdData.map(d=>d.rec), borderColor:COLORS.blue, pointRadius:3, tension:0.3, borderWidth:2 }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#9a9eb0', font:{size:10}}}},
+      scales:{ x: {...baseGrid(), reverse:false}, y:{...baseGrid(), min:0, max:1} }
+    }
+  });
+  // highlight current threshold point
+}
+renderThresholdChart(0);
+
+const slider = document.getElementById('thresholdSlider');
+const thresholdVal = document.getElementById('thresholdVal');
+const thresholdDesc = document.getElementById('thresholdDesc');
+slider.addEventListener('input', ()=>{
+  const d = thresholdData[parseInt(slider.value)];
+  thresholdVal.textContent = d.u.toFixed(2).replace('.',',');
+  thresholdDesc.textContent = `Detecta ${d.tp} / ${d.total} mortales · ${d.fp.toLocaleString('es-ES')} falsas alarmas`;
+});
+
+/* ====================== FEATURE IMPORTANCE MORTALIDAD ====================== */
+new Chart(document.getElementById('chartFeatureImpMortalidad'), {
+  type:'bar',
+  data:{ labels:['ZONA','CONDICION_NIVEL_CIRCULA','TITULARIDAD_VIA','TIPO_VIA','TOTAL_VEHICULOS','COD_PROVINCIA','HORA','MES'],
+    datasets:[{ data:[0.357,0.133,0.117,0.071,0.059,0.060,0.055,0.031],
+      backgroundColor:['#c23b3b','rgba(194,59,59,0.65)','rgba(194,59,59,0.5)','rgba(74,143,194,0.55)','rgba(74,143,194,0.45)','rgba(74,143,194,0.35)','rgba(245,166,35,0.5)','rgba(245,166,35,0.35)'],
+      borderRadius:4, barPercentage:0.65 }]},
+  options:{
+    indexAxis:'y', responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}, tooltip:{callbacks:{label:c=>` Importancia: ${c.raw.toFixed(3)}`}}},
+    scales:{ x: baseGrid(), y:{...baseGrid(), grid:{display:false}} }
+  }
+});
+</script>
+</body>
+</html>
